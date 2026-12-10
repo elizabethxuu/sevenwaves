@@ -13,7 +13,7 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
       <>
         <h2>What Seven Waves stores</h2>
         <p>
-          When Claude runs a ritual through Seven Waves, it saves the name and year you give, your seven wishes,
+          When your AI runs a ritual through Seven Waves, it saves the name and year you give, your seven wishes,
           the composed board, and any reflections and small steps you log. That is all. There are no accounts and no
           passwords.
         </p>
@@ -31,15 +31,16 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           </li>
           <li>Seven Waves does not sell data, show ads, or use tracking cookies.</li>
         </ul>
-        <h2>Removing a board</h2>
+        <h2>Deleting your data</h2>
         <p>
+          Ask your AI to delete your Seven Waves. The delete_ritual tool permanently removes your wishes, board,
+          reflections and small steps, and the board link stops working.
           {contact ? (
             <>
-              To have a board removed, email <a href={`mailto:${contact}`}>{contact}</a> with its link.
+              {" "}You can also email <a href={`mailto:${contact}`}>{contact}</a> with the board&apos;s link and it will be
+              removed for you.
             </>
-          ) : (
-            "To have a board removed, contact Seven Waves with its link."
-          )}
+          ) : null}
         </p>
       </>
     ),
@@ -106,7 +107,7 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           <li>Served only over HTTPS from Vercel. Data is stored in Upstash Redis.</li>
           <li>No accounts, passwords or payment details are ever collected.</li>
           <li>Every tool input has a length limit, and requests are rate limited per client.</li>
-          <li>No tool deletes data. Each tool declares whether it only reads or also writes.</li>
+          <li>Each tool declares whether it only reads, writes or deletes. The one delete tool needs an explicit confirmation.</li>
           <li>Board ids are long and random, so links can&apos;t be guessed.</li>
         </ul>
         <h2>Reporting a vulnerability</h2>
@@ -128,6 +129,12 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
     updated: "December 2026",
     body: (
       <>
+        <h2>1.3 · December 2026</h2>
+        <ul>
+          <li>New delete_ritual tool, so anyone can permanently delete their wishes and board.</li>
+          <li>Opening the server address in a browser now shows the setup page.</li>
+          <li>One-click install for Cursor and VS Code, automated tests, and wording that covers every MCP client.</li>
+        </ul>
         <h2>1.2 · December 2026</h2>
         <ul>
           <li>Words reveal as you scroll, and the Connect card has its own background.</li>

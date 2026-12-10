@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Seven Waves: seven waves, seven wishes. An MCP for Claude.";
+export const alt = "Seven Waves: seven waves, seven wishes. A vision board MCP server.";
 
 export default async function OgImage() {
   return new ImageResponse(
@@ -25,7 +25,7 @@ export default async function OgImage() {
         <div style={{ display: "flex", fontSize: 118, lineHeight: 1, marginTop: 26 }}>Seven waves.</div>
         <div style={{ display: "flex", fontSize: 118, lineHeight: 1, fontStyle: "italic" }}>Seven wishes.</div>
         <div style={{ display: "flex", fontSize: 24, marginTop: 34, color: "#3C4A53" }}>
-          A living vision board, composed by Claude, with check-ins all year.
+          A living vision board, art directed by your AI, with check-ins all year.
         </div>
       </div>
     ),

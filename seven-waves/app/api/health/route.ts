@@ -19,7 +19,7 @@ export async function GET() {
       version: VERSION,
       transport: "streamable-http",
       endpoint: "/api/mcp",
-      tools: 9,
+      tools: 10,
       prompts: 1,
       resources: 2,
       storage,

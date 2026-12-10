@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   boardUrl,
   createRitual,
+  deleteRitual,
   intensity,
   newId,
   requireRitual,
@@ -269,6 +270,25 @@ const handler = createMcpHandler(
       },
     );
 
+    server.registerTool(
+      "delete_ritual",
+      {
+        title: "Delete a ritual",
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+        description:
+          "Permanently delete a ritual: its wishes, board, reflections and tides. The board link stops working. This cannot be undone, so only call it when the person clearly asks to delete their Seven Waves, and confirm with them first.",
+        inputSchema: z.object({
+          ritual_id: ritualId,
+          confirm: z.literal("delete").describe('Must be the word "delete", after the person has confirmed.'),
+        }),
+      },
+      async ({ ritual_id }) => {
+        const r = await requireRitual(ritual_id);
+        await deleteRitual(r.id);
+        return text(`Deleted ${r.name}'s Seven Waves ${r.year}. The wishes, board and reflections are gone, and the board link no longer works.`);
+      },
+    );
+
     // ─────────────────────────── PROMPT ───────────────────────────
 
     server.registerPrompt(
@@ -340,7 +360,7 @@ const handler = createMcpHandler(
   {
     serverInfo: { name: "seven-waves", version: VERSION },
     instructions:
-      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, and evolve_board to refresh the board. Boards are public to anyone with the link, so never put private details in a wish. Avoid em dashes in titles and headlines.",
+      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, evolve_board to refresh the board, and delete_ritual only when the person asks to delete their data. Boards are public to anyone with the link, so never put private details in a wish. Avoid em dashes in titles and headlines.",
   },
 );
 

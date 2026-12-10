@@ -5,11 +5,11 @@ import { RevealObserver } from "./components/Reveal";
 import { siteUrl } from "../lib/store";
 
 const description =
-  "A remote MCP server that turns seven New Year's wishes into a living vision board, composed by Claude, with check-ins all year.";
+  "A remote MCP server that turns seven New Year's wishes into a living vision board, art directed by your AI, with check-ins all year.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Seven Waves · An MCP for Claude", template: "%s" },
+  title: { default: "Seven Waves · A vision board MCP server", template: "%s" },
   description,
   applicationName: "Seven Waves",
   keywords: ["MCP", "Model Context Protocol", "MCP server", "Claude", "vision board", "New Year's", "goals", "AI"],
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     description,
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "Seven Waves · An MCP for Claude", description },
+  twitter: { card: "summary_large_image", title: "Seven Waves · A vision board MCP server", description },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

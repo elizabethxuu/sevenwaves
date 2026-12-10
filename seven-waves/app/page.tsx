@@ -2,6 +2,7 @@ import { Pendant } from "./components/Logo";
 import { Tile } from "./components/Tile";
 import { AskBox } from "./components/AskBox";
 import { Words } from "./components/Reveal";
+import { Tide } from "./components/Tide";
 import { siteUrl } from "../lib/store";
 
 const PREVIEW = [
@@ -134,7 +135,8 @@ export default function Home() {
       </section>
 
       <section className="section wrap" id="connect">
-        <div className="aurora connect">
+        <div className="connect tide-card">
+          <Tide />
           <div className="center-mark">
             <Pendant height={72} id="cta" />
           </div>

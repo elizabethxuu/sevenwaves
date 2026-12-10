@@ -24,7 +24,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ───────── logo ───────── */
 .logo { display: inline-flex; align-items: center; gap: 10px; }
-.wordmark { font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.wordmark { white-space: nowrap; font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
 
 /* ───────── nav ───────── */
 .nav {
@@ -75,7 +75,7 @@ button { font: inherit; cursor: pointer; }
 
 /* ───────── home hero ───────── */
 .hero { min-height: 92vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 130px 24px 90px; }
-.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(60px, 9vw, 128px); line-height: 0.95; letter-spacing: -0.02em; margin: 24px 0 22px; }
+.hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(56px, 8vw, 112px); line-height: 0.95; letter-spacing: -0.02em; margin: 24px 0 22px; }
 .hero h1 em { font-style: italic; font-weight: 300; }
 .hero p.lede { max-width: 600px; margin: 0 auto; font-size: 18px; line-height: 1.6; color: #3c4a53; }
 .hero .actions { display: flex; gap: 10px; justify-content: center; margin-top: 34px; }
@@ -144,7 +144,7 @@ button { font: inherit; cursor: pointer; }
 @keyframes blink { 50% { opacity: .2; } }
 
 /* ───────── board ───────── */
-.board-hero { padding: 140px 24px 80px; text-align: center; }
+.board-hero { padding: 130px 24px 420px; text-align: center; }
 .board-hero .year { font-family: var(--serif); font-weight: 300; font-size: clamp(110px, 18vw, 230px); line-height: 0.9; letter-spacing: -0.03em; margin: 22px 0 26px; }
 .board-hero .intent { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.3; max-width: 760px; margin: 0 auto; }
 .board-hero .pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
@@ -181,7 +181,7 @@ button { font: inherit; cursor: pointer; }
 .pin-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 12px; color: var(--muted); }
 .quote { padding: 34px 28px; border-radius: 22px; font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1.15; }
 
-.closing { padding: 100px 24px; text-align: center; margin-top: 60px; }
+.closing { padding: 90px 24px 380px; text-align: center; margin-top: 60px; }
 .closing p { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 4vw, 52px); line-height: 1.1; max-width: 860px; margin: 24px auto 0; }
 
 /* ───────── footer + disclaimer ───────── */
@@ -210,3 +210,19 @@ button { font: inherit; cursor: pointer; }
   .grid3, .split { grid-template-columns: 1fr; }
   .nav-cta .btn-glass { display: none; }
 }
+
+/* ───────── docs ───────── */
+.docs h3 { font: 600 15px var(--sans); margin: 22px 0 8px; color: var(--ink); }
+.docs pre { margin-top: 8px; padding: 16px 18px; border-radius: 14px; background: #12232f; color: #e9f4f3; overflow-x: auto; }
+.docs pre code { font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: inherit; background: none; padding: 0; }
+.docs code { font: 13.5px ui-monospace, "SF Mono", Menlo, monospace; background: var(--sand); border-radius: 6px; padding: 2px 6px; color: var(--ink); }
+.docs a { color: #2f8f88; text-decoration: underline; }
+.docs-endpoint { margin-top: 24px; background: #fff; border: 1px solid var(--line); }
+.tool-table { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
+.tool-row { display: grid; grid-template-columns: 170px 1fr; gap: 18px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.tool-row:last-child { border-bottom: 0; }
+.tool-row code { align-self: start; }
+.tool-row p { font-size: 15px; line-height: 1.5; }
+.tool-row span { font: 12.5px ui-monospace, Menlo, monospace; color: var(--muted); }
+.docs-link { margin-top: 18px; font-size: 13.5px; }
+.docs-link a { color: #2f8f88; text-decoration: underline; text-underline-offset: 3px; }

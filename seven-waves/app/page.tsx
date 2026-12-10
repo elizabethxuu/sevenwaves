@@ -148,6 +148,7 @@ export default function Home() {
             <span><b>2</b>Add custom connector</span>
             <span><b>3</b>&ldquo;Let&apos;s do Seven Waves&rdquo;</span>
           </div>
+          <p className="docs-link"><a href="/docs">Setup for Claude Code, Cursor and VS Code →</a></p>
         </div>
       </section>
     </main>

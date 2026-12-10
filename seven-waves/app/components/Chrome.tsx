@@ -38,7 +38,9 @@ export function Footer() {
           </div>
           <div>
             <p className="eyebrow">Build</p>
+            <a href="/docs">Docs</a>
             <a href="/#connect">Connect to Claude</a>
+            <a href="https://github.com/elizabethxuu/sevenwaves">GitHub</a>
             <a href="/legal/release-notes">Release notes</a>
           </div>
         </div>

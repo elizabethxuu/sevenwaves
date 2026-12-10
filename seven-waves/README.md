@@ -49,7 +49,7 @@ The MCP endpoint is `http://localhost:3000/api/mcp`. Without Redis credentials i
 1. Push this folder to a GitHub repo named `seven-waves`.
 2. In Vercel, import the repo (framework: Next.js; no settings to change).
 3. In the project's **Storage** tab, add **Upstash Redis** from the Marketplace and connect it. It sets the env vars for you.
-4. Redeploy. Your MCP URL is `https://seven-waves.vercel.app/api/mcp` (or whatever domain Vercel gives you).
+4. Redeploy. Your MCP URL is `https://<your-domain>/api/mcp`.
 
 ## Connect it to Claude
 

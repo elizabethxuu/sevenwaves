@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://seven-waves.vercel.app">Website</a> ·
-  <a href="https://seven-waves.vercel.app/docs">Docs</a> ·
-  <a href="https://seven-waves.vercel.app/legal/privacy">Privacy</a> ·
+  <a href="https://sevenwaves.app">Website</a> ·
+  <a href="https://sevenwaves.app/docs">Docs</a> ·
+  <a href="https://sevenwaves.app/legal/privacy">Privacy</a> ·
   <a href="LICENSE">MIT License</a>
 </p>
 
@@ -30,16 +30,16 @@ On Copacabana at midnight on New Year's Eve, people dressed in white wade into t
 
 ## Connect
 
-**Server URL:** `https://seven-waves.vercel.app/api/mcp`
-Remote · Streamable HTTP · No sign-in required · Version 1.2 · [Live status](https://seven-waves.vercel.app/api/health)
+**Server URL:** `https://sevenwaves.app/api/mcp`
+Remote · Streamable HTTP · No sign-in required · Version 1.2 · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
 
 | Client | Setup |
 | --- | --- |
 | Claude | Settings → Connectors → **Add custom connector**, then paste the URL |
-| Claude Code | `claude mcp add --transport http seven-waves https://seven-waves.vercel.app/api/mcp` |
-| Cursor | `~/.cursor/mcp.json` → `{ "mcpServers": { "seven-waves": { "url": "https://seven-waves.vercel.app/api/mcp" } } }` |
-| VS Code | `.vscode/mcp.json` → `{ "servers": { "seven-waves": { "type": "http", "url": "https://seven-waves.vercel.app/api/mcp" } } }` |
-| stdio-only clients | `npx -y mcp-remote https://seven-waves.vercel.app/api/mcp` |
+| Claude Code | `claude mcp add --transport http seven-waves https://sevenwaves.app/api/mcp` |
+| Cursor | `~/.cursor/mcp.json` → `{ "mcpServers": { "seven-waves": { "url": "https://sevenwaves.app/api/mcp" } } }` |
+| VS Code | `.vscode/mcp.json` → `{ "servers": { "seven-waves": { "type": "http", "url": "https://sevenwaves.app/api/mcp" } } }` |
+| stdio-only clients | `npx -y mcp-remote https://sevenwaves.app/api/mcp` |
 
 Then say: *"Let's do Seven Waves for 2027. I'm in Rio."*
 
@@ -63,7 +63,7 @@ Every tool ships MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotent
 
 - **Rate limit:** 120 requests a minute per client. Past that, the server answers with HTTP 429 and a `Retry-After` header.
 - **Input limits:** wishes up to 280 characters, reflections up to 1,000, names up to 60.
-- **Status:** [`/api/health`](https://seven-waves.vercel.app/api/health) reports version, transport and storage health as JSON.
+- **Status:** [`/api/health`](https://sevenwaves.app/api/health) reports version, transport and storage health as JSON.
 - **Storage:** Upstash Redis, served over HTTPS from Vercel.
 
 **Prompt:** `seven_waves_ritual` runs the guided New Year's ritual end to end.
@@ -79,10 +79,10 @@ Every board page has an **Ask this board** box. It answers questions like *"Whic
 
 ## Security and privacy
 
-Report security issues privately through [GitHub security advisories](https://github.com/elizabethxuu/sevenwaves/security) rather than a public issue. See the [Security page](https://seven-waves.vercel.app/legal/security).
+Report security issues privately through [GitHub security advisories](https://github.com/elizabethxuu/sevenwaves/security) rather than a public issue. See the [Security page](https://sevenwaves.app/legal/security).
 
 
-Seven Waves stores the name and year you give, your wishes, the composed board and your reflections. There are no accounts and no tracking. Each board is public to anyone with its link and kept out of search engines, so keep private details out of your wishes. See the [Privacy Policy](https://seven-waves.vercel.app/legal/privacy) and [Terms of Use](https://seven-waves.vercel.app/legal/terms).
+Seven Waves stores the name and year you give, your wishes, the composed board and your reflections. There are no accounts and no tracking. Each board is public to anyone with its link and kept out of search engines, so keep private details out of your wishes. See the [Privacy Policy](https://sevenwaves.app/legal/privacy) and [Terms of Use](https://sevenwaves.app/legal/terms).
 
 ## Run it yourself
 

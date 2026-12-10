@@ -13,7 +13,7 @@ export default function Home() {
   const host = siteUrl().replace(/^https?:\/\//, "");
   return (
     <main>
-      <section className="aurora hero" id="ritual">
+      <section className="aurora hero" id="top">
         <div>
           <div className="center-mark" style={{ marginBottom: 20 }}>
             <Pendant height={110} id="hero" />
@@ -44,6 +44,30 @@ export default function Home() {
         <span><b>1</b>guided ritual</span>
         <span><b>365</b>days of follow-through</span>
       </div>
+
+      <section className="section wrap" id="ritual" style={{ paddingBottom: 40 }}>
+        <div className="ritual">
+          <figure>
+            <img src="/images/waves.jpg" alt="Surfers and swimmers in a turquoise wave at golden hour" />
+            <figcaption>✦ The first swell of the year</figcaption>
+          </figure>
+          <div className="section-head" style={{ marginBottom: 0 }}>
+            <p className="eyebrow">The ritual</p>
+            <h2>
+              Walk into the water. <em>Jump seven times.</em>
+            </h2>
+            <p>
+              On Copacabana at midnight on New Year&apos;s Eve, people dressed in white wade into the ocean and jump
+              seven waves, making a wish with each one. Seven Waves brings that ritual to Claude.
+            </p>
+            <ol>
+              <li><b>1</b>Make seven wishes, one for each wave, in your own words.</li>
+              <li><b>2</b>Claude composes them into a board with its own link.</li>
+              <li><b>3</b>Through the year, it remembers, checks in and helps you follow through.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
 
       <section className="section wrap" id="how">
         <div className="section-head">

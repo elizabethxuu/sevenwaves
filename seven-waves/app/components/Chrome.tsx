@@ -10,7 +10,7 @@ export function Nav() {
         <a href="/#ritual">The ritual</a>
         <a href="/#how">How it works</a>
         <a href="/#ask">Ask</a>
-        <a href="/#connect">Connect</a>
+        <a href="/docs">Docs</a>
       </nav>
       <div className="nav-cta">
         <a className="btn btn-glass" href="/#how">Learn more</a>
@@ -38,7 +38,9 @@ export function Footer() {
           </div>
           <div>
             <p className="eyebrow">Build</p>
+            <a href="/docs">Docs</a>
             <a href="/#connect">Connect to Claude</a>
+            <a href="https://github.com/elizabethxuu/sevenwaves">GitHub</a>
             <a href="/legal/release-notes">Release notes</a>
           </div>
         </div>

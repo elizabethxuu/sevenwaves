@@ -103,7 +103,9 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
       <>
         <h2>1.1 · December 2026</h2>
         <ul>
-          <li>New spiral wave mark.</li>
+          <li>New sea-glass charm mark with the spiral wave.</li>
+          <li>Docs page with setup for Claude, Claude Code, Cursor and VS Code.</li>
+          <li>Tool annotations, input limits and server instructions for MCP clients.</li>
           <li>Ask: a lookup that answers questions about any board.</li>
           <li>Disclaimer, Privacy Policy, Terms of Use and Accessibility pages.</li>
         </ul>

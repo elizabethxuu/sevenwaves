@@ -16,7 +16,7 @@ const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const json = (label: string, data: unknown) =>
   text(`${label}\n\n${JSON.stringify(data, null, 2)}`);
 
-const ritualId = z.string().describe("The ritual id returned by start_ritual.");
+const ritualId = z.string().min(6).max(40).describe("The ritual id returned by start_ritual.");
 const wave = z.number().int().min(1).max(7).describe("Which of the seven waves (1–7).");
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use 6-digit hex, e.g. #F4E9D8");
 
@@ -41,12 +41,13 @@ const handler = createMcpHandler(
       "start_ritual",
       {
         title: "Start a Seven Waves ritual",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
         description:
           "Begin a new Seven Waves ritual for a year. In Brazil on New Year's Eve, people jump seven waves at midnight and make a wish with each. Call this first; it returns a ritual id used by every other tool.",
         inputSchema: z.object({
-          name: z.string().describe("Whose ritual this is, e.g. 'Liz'."),
+          name: z.string().min(1).max(60).describe("Whose ritual this is, e.g. 'Liz'."),
           year: z.number().int().min(2000).max(2100).describe("The year being wished into."),
-          place: z.string().optional().describe("Where the waves were jumped, e.g. 'Copacabana, Rio'."),
+          place: z.string().max(80).optional().describe("Where the waves were jumped, e.g. 'Copacabana, Rio'."),
         }),
       },
       async ({ name, year, place }) => {
@@ -61,13 +62,14 @@ const handler = createMcpHandler(
       "cast_wish",
       {
         title: "Cast a wish",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         description:
           "Record the wish made on one of the seven waves. Casting a wave that already has a wish replaces it. Keep the person's own words.",
         inputSchema: z.object({
           ritual_id: ritualId,
           wave,
-          wish: z.string().min(1).describe("The wish, in the person's own words."),
-          feeling: z.string().optional().describe("How they want it to feel when it comes true."),
+          wish: z.string().min(1).max(280).describe("The wish, in the person's own words."),
+          feeling: z.string().max(140).optional().describe("How they want it to feel when it comes true."),
         }),
       },
       async ({ ritual_id, wave, wish, feeling }) => {
@@ -89,6 +91,7 @@ const handler = createMcpHandler(
       "compose_board",
       {
         title: "Compose the vision board",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         description:
           "Compose the editorial vision board from the seven wishes. You (the model) do the creative direction: for each wave give a short headline, 3–5 evocative words, a palette of 2–4 hex colors, and one image direction. Keep it restrained and editorial, like a magazine spread, not a poster. Returns a shareable link.",
         inputSchema: z.object({
@@ -128,6 +131,7 @@ const handler = createMcpHandler(
       "share_board",
       {
         title: "Share the board",
+        annotations: { readOnlyHint: true, openWorldHint: false },
         description: "Get the public link and preview image for a ritual's board, ready to post.",
         inputSchema: z.object({ ritual_id: ritualId }),
       },
@@ -143,6 +147,7 @@ const handler = createMcpHandler(
       "get_ritual",
       {
         title: "Read a ritual",
+        annotations: { readOnlyHint: true, openWorldHint: false },
         description: "Read a ritual: its wishes, whether a board exists, and reflection count.",
         inputSchema: z.object({ ritual_id: ritualId }),
       },
@@ -155,12 +160,13 @@ const handler = createMcpHandler(
       "reflect",
       {
         title: "Reflect on a wave",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
         description:
           "Log a moment, win, or note against one of the seven wishes. Each reflection makes that wave more vivid on the living board.",
         inputSchema: z.object({
           ritual_id: ritualId,
           wave,
-          note: z.string().min(1).describe("What happened, in the person's words."),
+          note: z.string().min(1).max(1000).describe("What happened, in the person's words."),
           date: z.string().optional().describe("ISO date if not today, e.g. 2027-03-14."),
         }),
       },
@@ -180,6 +186,7 @@ const handler = createMcpHandler(
       "wave_check",
       {
         title: "Monthly wave check",
+        annotations: { readOnlyHint: true, openWorldHint: false },
         description:
           "A check-in across all seven waves: which wishes are moving, which are quiet, and which are lived. Returns data — summarize it warmly and honestly for the person, naming the quietest wave.",
         inputSchema: z.object({ ritual_id: ritualId }),
@@ -196,12 +203,13 @@ const handler = createMcpHandler(
       "next_tide",
       {
         title: "Next tide",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
         description:
           "Find the wave that most needs attention and, optionally, commit one small action for it this week. Call once without `action` to see the stalled wave and its context; suggest one small, concrete step; then call again with `action` once the person agrees.",
         inputSchema: z.object({
           ritual_id: ritualId,
           wave: wave.optional().describe("Target a specific wave; defaults to the quietest."),
-          action: z.string().optional().describe("The small action the person commits to."),
+          action: z.string().max(280).optional().describe("The small action the person commits to."),
         }),
       },
       async ({ ritual_id, wave: w, action }) => {
@@ -227,6 +235,7 @@ const handler = createMcpHandler(
       "evolve_board",
       {
         title: "Evolve the board",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         description:
           "Refresh the living board. Lived wishes render solid; untouched ones stay faint. Optionally rewrite one wave's headline or words to reflect how the wish has changed.",
         inputSchema: z.object({
@@ -326,7 +335,11 @@ const handler = createMcpHandler(
       },
     );
   },
-  { serverInfo: { name: "seven-waves", version: "1.0.0" } },
+  {
+    serverInfo: { name: "seven-waves", version: "1.1.0" },
+    instructions:
+      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, and evolve_board to refresh the board. Boards are public to anyone with the link, so never put private details in a wish. Avoid em dashes in titles and headlines.",
+  },
 );
 
 export { handler as GET, handler as POST, handler as DELETE };

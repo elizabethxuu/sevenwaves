@@ -1,44 +1,32 @@
-import lines from "../../lib/wavelogo.json";
-
-const VIEW = "12 -4 226 112";
-const RATIO = 226 / 112;
+import charm from "../../lib/charm.json";
 
 /**
- * The Seven Waves mark: a wave that winds into a spiral, drawn as a ribbon of
- * fine lines, turquoise at the curl and coral at the tail. Large sizes use more,
- * finer lines; small sizes use fewer, bolder ones so it stays clear.
+ * The Seven Waves mark: the spiral wave etched into a polished piece of sea glass,
+ * hung from a small silver loop. Turquoise glass, frosted texture, coral at the tail.
  */
-export function Mark({ height = 26, id = "sw", detail }: { height?: number; id?: string; detail?: boolean }) {
-  const fine = detail ?? height >= 60;
-  const paths = (fine ? lines.big : lines.small) as string[];
+export function Charm({ height = 34, id = "sw" }: { height?: number; id?: string }) {
+  const inner = (charm.inner as string).replaceAll("__ID__", `${id}-`);
   return (
-    <svg height={height} width={height * RATIO} viewBox={VIEW} aria-hidden="true" style={{ display: "block", flex: "none", overflow: "visible" }}>
-      <defs>
-        <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1="20" y1="10" x2="230" y2="95">
-          <stop offset="0" stopColor="#3FB8B4" />
-          <stop offset=".45" stopColor="#86D0C8" />
-          <stop offset=".72" stopColor="#F6B8A2" />
-          <stop offset="1" stopColor="#F2856D" />
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke={`url(#${id}-g)`} strokeWidth={fine ? 0.55 : 1.9} strokeLinecap="round" strokeLinejoin="round">
-        {paths.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </g>
-    </svg>
+    <svg
+      height={height}
+      width={height * (100 / 124)}
+      viewBox="0 0 100 124"
+      aria-hidden="true"
+      style={{ display: "block", flex: "none" }}
+      dangerouslySetInnerHTML={{ __html: inner }}
+    />
   );
 }
 
-/** Kept so existing pages keep working: the hero, closing and footer marks are the spiral wave. */
+/** Kept so existing pages keep working: every large mark is the sea-glass charm. */
 export function Pendant({ height = 34, id = "sw" }: { height?: number; id?: string }) {
-  return <Mark height={Math.round(height * 0.85)} id={id} />;
+  return <Charm height={height} id={id} />;
 }
 
-export function Logo({ height = 30 }: { height?: number }) {
+export function Logo({ height = 38 }: { height?: number }) {
   return (
     <span className="logo">
-      <Mark height={height * 0.95} id="logo" />
+      <Charm height={height} id="logo" />
       <span className="wordmark">Seven Waves</span>
     </span>
   );

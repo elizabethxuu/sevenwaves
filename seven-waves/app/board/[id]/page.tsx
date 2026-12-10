@@ -4,6 +4,7 @@ import { getRitual, intensity, ROMAN } from "../../../lib/store";
 import { Tile } from "../../components/Tile";
 import { Pendant } from "../../components/Logo";
 import { AskBox } from "../../components/AskBox";
+import { Words } from "../../components/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -86,15 +87,19 @@ export default async function BoardPage({ params }: Props) {
   return (
     <main>
       <section className="aurora board-hero">
-        <div className="center-mark" style={{ marginBottom: 18 }}>
+        <div className="center-mark" data-reveal="fade" style={{ marginBottom: 18 }}>
           <Pendant height={84} id="bh" />
         </div>
-        <span className="pill">
+        <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
           <span className="spark">✦</span> Composed by Claude
         </span>
-        <h1 className="year">{r.year}</h1>
-        <p className="intent">{clean(b.intention)}</p>
-        <div className="pills">
+        <h1 className="year" data-reveal style={{ ["--delay" as string]: "400ms" }}>
+          <Words text={String(r.year)} />
+        </h1>
+        <p className="intent" data-reveal style={{ ["--delay" as string]: "800ms", ["--step" as string]: "40ms" }}>
+          <Words text={clean(b.intention)} />
+        </p>
+        <div className="pills" data-reveal="fade" style={{ ["--delay" as string]: "1600ms" }}>
           <span className="pill">Seven Waves</span>
           {r.place && <span className="pill">{r.place}</span>}
           <span className="pill">{b.waves.length} wishes</span>
@@ -103,20 +108,20 @@ export default async function BoardPage({ params }: Props) {
 
       <div className="wrap">
         <div className="board-bar">
-          <h2>The board</h2>
+          <h2 data-reveal><Words text="The board" /></h2>
           <div className="legend">
             <span><i style={{ background: "var(--turquoise)" }} />Just cast</span>
             <span><i style={{ background: "var(--coral)" }} />Lived</span>
           </div>
         </div>
-        <div className="masonry">{pins}</div>
+        <div className="masonry" data-reveal="fade" style={{ ["--delay" as string]: "200ms" }}>{pins}</div>
       </div>
 
       <section className="wrap" style={{ paddingTop: 80 }}>
         <div className="aurora ask-section">
           <p className="eyebrow">✦ Ask this board</p>
-          <h2>
-            Ask about <em>your year.</em>
+          <h2 data-reveal>
+            <Words text="Ask about" /> <em><Words text="your year." start={2} /></em>
           </h2>
           <AskBox
             mode="board"
@@ -131,7 +136,9 @@ export default async function BoardPage({ params }: Props) {
         <div className="center-mark">
           <Pendant height={64} id="close" />
         </div>
-        <p>{clean(b.closing)}</p>
+        <p data-reveal style={{ ["--step" as string]: "60ms" }}>
+          <Words text={clean(b.closing)} />
+        </p>
       </section>
     </main>
   );

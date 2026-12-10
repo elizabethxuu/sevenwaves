@@ -54,7 +54,7 @@ export type Ritual = {
 
 const url = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
 const token = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
-const redis = url && token ? new Redis({ url, token }) : null;
+export const redis = url && token ? new Redis({ url, token }) : null;
 
 const g = globalThis as unknown as { __sevenWaves?: Map<string, Ritual> };
 const memory = (g.__sevenWaves ??= new Map<string, Ritual>());
@@ -136,3 +136,19 @@ export function siteUrl(): string {
 export const boardUrl = (id: string) => `${siteUrl()}/board/${id}`;
 
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
+
+export const VERSION = "1.2.0";
+
+/** Fixed-window rate limit per client IP (120 requests a minute). Skipped when Redis isn't configured. */
+export async function rateLimited(req: Request, limit = 120): Promise<boolean> {
+  if (!redis) return false;
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const key = `seven-waves:rl:${ip}:${Math.floor(Date.now() / 60_000)}`;
+  try {
+    const n = await redis.incr(key);
+    if (n === 1) await redis.expire(key, 70);
+    return n > limit;
+  } catch {
+    return false;
+  }
+}

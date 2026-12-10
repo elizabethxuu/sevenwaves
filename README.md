@@ -31,7 +31,7 @@ On Copacabana at midnight on New Year's Eve, people dressed in white wade into t
 ## Connect
 
 **Server URL:** `https://seven-waves.vercel.app/api/mcp`
-Remote · Streamable HTTP · No sign-in required
+Remote · Streamable HTTP · No sign-in required · Version 1.2 · [Live status](https://seven-waves.vercel.app/api/health)
 
 | Client | Setup |
 | --- | --- |
@@ -59,6 +59,13 @@ Then say: *"Let's do Seven Waves for 2027. I'm in Rio."*
 
 Every tool ships MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`) and bounded inputs. No tool deletes data.
 
+## Limits and reliability
+
+- **Rate limit:** 120 requests a minute per client. Past that, the server answers with HTTP 429 and a `Retry-After` header.
+- **Input limits:** wishes up to 280 characters, reflections up to 1,000, names up to 60.
+- **Status:** [`/api/health`](https://seven-waves.vercel.app/api/health) reports version, transport and storage health as JSON.
+- **Storage:** Upstash Redis, served over HTTPS from Vercel.
+
 **Prompt:** `seven_waves_ritual` runs the guided New Year's ritual end to end.
 **Resources:** `board://{ritual_id}` (board and wave status as JSON) and `wishes://{ritual_id}` (the seven wishes as text).
 
@@ -70,9 +77,12 @@ Every tool ships MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotent
 
 Every board page has an **Ask this board** box. It answers questions like *"Which wave is quietest?"* from the board's own data, or with Claude when `ANTHROPIC_API_KEY` is set.
 
-## Privacy
+## Security and privacy
 
-Seven Waves stores the name and year you give, your wishes, the composed board and your reflections. There are no accounts and no tracking. Each board is public to anyone with its link, so keep private details out of your wishes. See the [Privacy Policy](https://seven-waves.vercel.app/legal/privacy) and [Terms of Use](https://seven-waves.vercel.app/legal/terms).
+Report security issues privately through [GitHub security advisories](https://github.com/elizabethxuu/sevenwaves/security) rather than a public issue. See the [Security page](https://seven-waves.vercel.app/legal/security).
+
+
+Seven Waves stores the name and year you give, your wishes, the composed board and your reflections. There are no accounts and no tracking. Each board is public to anyone with its link and kept out of search engines, so keep private details out of your wishes. See the [Privacy Policy](https://seven-waves.vercel.app/legal/privacy) and [Terms of Use](https://seven-waves.vercel.app/legal/terms).
 
 ## Run it yourself
 

@@ -9,6 +9,8 @@ import {
   requireRitual,
   saveRitual,
   waveStatus,
+  rateLimited,
+  VERSION,
   type Ritual,
 } from "../../../lib/store";
 
@@ -336,11 +338,21 @@ const handler = createMcpHandler(
     );
   },
   {
-    serverInfo: { name: "seven-waves", version: "1.1.0" },
+    serverInfo: { name: "seven-waves", version: VERSION },
     instructions:
       "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, and evolve_board to refresh the board. Boards are public to anyone with the link, so never put private details in a wish. Avoid em dashes in titles and headlines.",
   },
 );
 
-export { handler as GET, handler as POST, handler as DELETE };
+async function guarded(req: Request) {
+  if (await rateLimited(req)) {
+    return Response.json(
+      { jsonrpc: "2.0", id: null, error: { code: -32000, message: "Too many requests. Please wait a minute and try again." } },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+  return handler(req);
+}
+
+export { guarded as GET, guarded as POST, guarded as DELETE };
 export const maxDuration = 30;

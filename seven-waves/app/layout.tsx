@@ -2,10 +2,26 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Nav, Footer } from "./components/Chrome";
 import { RevealObserver } from "./components/Reveal";
+import { siteUrl } from "../lib/store";
+
+const description =
+  "A remote MCP server that turns seven New Year's wishes into a living vision board, composed by Claude, with check-ins all year.";
 
 export const metadata: Metadata = {
-  title: "Seven Waves",
-  description: "Seven waves. Seven wishes. A living vision board, composed by Claude.",
+  metadataBase: new URL(siteUrl()),
+  title: { default: "Seven Waves · An MCP for Claude", template: "%s" },
+  description,
+  applicationName: "Seven Waves",
+  keywords: ["MCP", "Model Context Protocol", "MCP server", "Claude", "vision board", "New Year's", "goals", "AI"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Seven Waves",
+    title: "Seven Waves · Seven waves. Seven wishes.",
+    description,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: "Seven Waves · An MCP for Claude", description },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -246,3 +246,7 @@ button { font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] .w, .js [data-reveal="fade"] { opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; transition: none !important; }
 }
+
+/* ───────── extras ───────── */
+.works-with { margin-top: 22px; font-size: 12.5px; letter-spacing: .04em; color: var(--muted); }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 8px; }

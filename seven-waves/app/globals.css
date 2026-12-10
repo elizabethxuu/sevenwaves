@@ -224,13 +224,5 @@ button { font: inherit; cursor: pointer; }
 .tool-row code { align-self: start; }
 .tool-row p { font-size: 15px; line-height: 1.5; }
 .tool-row span { font: 12.5px ui-monospace, Menlo, monospace; color: var(--muted); }
-
-/* ───────── the ritual photo ───────── */
-.ritual { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
-.ritual figure { position: relative; margin: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 70px -40px rgba(18, 35, 47, 0.5); }
-.ritual img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.ritual figcaption { position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.85); backdrop-filter: blur(10px); }
-.ritual ol { margin-top: 22px; padding-left: 0; list-style: none; display: grid; gap: 12px; }
-.ritual li { display: flex; gap: 14px; font-size: 15.5px; line-height: 1.5; color: #44525b; }
-.ritual li b { font-family: var(--serif); font-size: 22px; font-weight: 500; color: var(--coral); min-width: 26px; line-height: 1.1; }
-@media (max-width: 900px) { .ritual { grid-template-columns: 1fr; } .tool-row { grid-template-columns: 1fr; gap: 6px; } }
+.docs-link { margin-top: 18px; font-size: 13.5px; }
+.docs-link a { color: #2f8f88; text-decoration: underline; text-underline-offset: 3px; }

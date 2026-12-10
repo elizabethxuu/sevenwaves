@@ -10,7 +10,7 @@ export function Nav() {
         <a href="/#ritual">The ritual</a>
         <a href="/#how">How it works</a>
         <a href="/#ask">Ask</a>
-        <a href="/docs">Docs</a>
+        <a href="/#connect">Connect</a>
       </nav>
       <div className="nav-cta">
         <a className="btn btn-glass" href="/#how">Learn more</a>

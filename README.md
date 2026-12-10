@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/charm.png" width="96" alt="Seven Waves sea-glass charm" />
+  <img src="seven-waves/app/icon.svg" width="96" alt="Seven Waves spiral wave" />
 </p>
 
 <h1 align="center">Seven Waves</h1>

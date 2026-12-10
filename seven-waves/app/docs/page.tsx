@@ -10,10 +10,10 @@ const TOOLS: [string, string, string][] = [
   ["start_ritual", "Begin a ritual for a year. Returns a ritual id used by every other tool.", "name, year, place?"],
   ["cast_wish", "Record the wish for one of the seven waves, in the person's own words.", "ritual_id, wave, wish, feeling?"],
   ["compose_board", "Art-direct the board: a headline, words, palette and image idea for each wave.", "ritual_id, title, intention, waves[], closing"],
-  ["share_board", "Return the public board link and its preview image.", "ritual_id"],
-  ["get_ritual", "Read a ritual back: wishes, board status and reflection count.", "ritual_id"],
+  ["share_board", "Return the public board link and its preview image. Read-only.", "ritual_id"],
+  ["get_ritual", "Read a ritual back: wishes, board status and reflection count. Read-only.", "ritual_id"],
   ["reflect", "Log a moment against a wish. Each reflection makes that wave more vivid.", "ritual_id, wave, note, date?"],
-  ["wave_check", "A monthly check-in across all seven waves: moving, quiet or lived.", "ritual_id"],
+  ["wave_check", "A monthly check-in across all seven waves: moving, quiet or lived. Read-only.", "ritual_id"],
   ["next_tide", "Find the quietest wave and commit one small action for it.", "ritual_id, wave?, action?"],
   ["evolve_board", "Refresh the living board, optionally rewording one wave.", "ritual_id, revise?"],
 ];
@@ -24,7 +24,7 @@ export default function Docs() {
     <main className="legal docs">
       <p className="eyebrow">Documentation</p>
       <h1>Seven Waves MCP</h1>
-      <p className="updated">Remote MCP server · Streamable HTTP · No sign-in · Version 1.1</p>
+      <p className="updated">Remote MCP server · Streamable HTTP · No sign-in · Version 1.2 · <a href="/api/health">Live status</a> · <a href="https://github.com/elizabethxuu/sevenwaves">Source on GitHub</a></p>
 
       <div className="endpoint docs-endpoint"><span className="spark">✦</span> {mcp}</div>
 
@@ -78,6 +78,32 @@ export default function Docs() {
         <li>&ldquo;Do my monthly wave check.&rdquo;</li>
         <li>&ldquo;Which wish have I been neglecting? Give me one small step.&rdquo;</li>
       </ul>
+
+      <h2>Example</h2>
+      <pre><code>{`You:    Let's do Seven Waves for 2027. I'm in Rio.
+Claude: → start_ritual { name, year: 2027, place: "Rio" }
+        In Rio you jump seven waves at midnight, one wish for each.
+        What's your first wish?
+You:    Wake up on a new coastline every season.
+Claude: → cast_wish { wave: 1, wish: "Wake up on a new coastline every season" }
+        ... waves 2 to 7 ...
+        → compose_board { title: "Seven Waves 2027", waves: [...] }
+        → share_board
+        Your board is ready: ${siteUrl()}/board/…`}</code></pre>
+
+      <h2>Limits</h2>
+      <ul>
+        <li>120 requests a minute per client. Past that, the server answers with HTTP 429 and a retry time.</li>
+        <li>Wishes up to 280 characters, reflections up to 1,000, names up to 60.</li>
+        <li>No tool deletes data. Read-only tools are marked with <code>readOnlyHint</code>.</li>
+      </ul>
+
+      <h2>Status and versions</h2>
+      <p>
+        Live status is at <a href="/api/health">/api/health</a>. Changes are listed in the{" "}
+        <a href="/legal/release-notes">Release Notes</a>, and security reports go through the{" "}
+        <a href="/legal/security">Security</a> page.
+      </p>
 
       <h2>Data and privacy</h2>
       <p>

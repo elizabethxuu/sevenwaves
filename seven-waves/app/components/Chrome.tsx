@@ -59,11 +59,12 @@ export function Footer() {
       </div>
 
       <div className="legal-bar">
-        <span>© 2026 Seven Waves</span>
+        <span>© 2026 Seven Waves · Open source under the MIT license · <a href="/api/health">Status</a></span>
         <nav className="legal-links" aria-label="Legal">
           <a href="/legal/privacy">Privacy Policy</a>
           <a href="/legal/terms">Terms of Use</a>
           <a href="/legal/accessibility">Accessibility</a>
+          <a href="/legal/security">Security</a>
           <a href="/legal/release-notes">Release Notes</a>
         </nav>
       </div>

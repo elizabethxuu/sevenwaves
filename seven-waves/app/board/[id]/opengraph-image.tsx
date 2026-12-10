@@ -19,8 +19,8 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
           width: "100%",
           height: "100%",
           display: "flex",
-          background:
-            "radial-gradient(circle at 15% 25%, #BFE8E4, transparent 45%), radial-gradient(circle at 85% 20%, #F9C4B2, transparent 45%), radial-gradient(circle at 60% 90%, #DDF3F0, transparent 50%), #FBF4EC",
+          backgroundColor: "#FBF4EC",
+          backgroundImage: "radial-gradient(circle at 15% 25%, #BFE8E4, rgba(251,244,236,0) 45%), radial-gradient(circle at 85% 20%, #F9C4B2, rgba(251,244,236,0) 45%), radial-gradient(circle at 60% 90%, #DDF3F0, rgba(251,244,236,0) 50%)",
           padding: 64,
           color: "#12232F",
           fontFamily: "serif",
@@ -32,12 +32,12 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
             Seven Waves
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 170, lineHeight: 0.9 }}>{r?.year ?? ""}</div>
-            <div style={{ fontSize: 32, fontStyle: "italic", marginTop: 22, lineHeight: 1.25 }}>
+            <div style={{ display: "flex", fontSize: 170, lineHeight: 0.9 }}>{r?.year ?? ""}</div>
+            <div style={{ display: "flex", fontSize: 32, fontStyle: "italic", marginTop: 22, lineHeight: 1.25 }}>
               {b ? clean(b.intention) : "Seven waves. Seven wishes."}
             </div>
           </div>
-          <div style={{ display: "flex", fontSize: 18, letterSpacing: 4, color: "#6F7A82" }}>COMPOSED BY CLAUDE</div>
+          <div style={{ display: "flex", fontSize: 16, letterSpacing: 4, color: "#6F7A82" }}>COMPOSED BY CLAUDE</div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, width: 470, marginLeft: 42, alignContent: "center" }}>
           {waves.slice(0, 6).map((w, i) => (

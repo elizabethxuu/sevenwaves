@@ -1,6 +1,8 @@
 import { Pendant } from "./components/Logo";
 import { Tile } from "./components/Tile";
 import { AskBox } from "./components/AskBox";
+import { Words } from "./components/Reveal";
+import { Tide } from "./components/Tide";
 import { siteUrl } from "../lib/store";
 
 const PREVIEW = [
@@ -15,49 +17,47 @@ export default function Home() {
     <main>
       <section className="aurora hero" id="ritual">
         <div>
-          <div className="center-mark" style={{ marginBottom: 20 }}>
+          <div className="center-mark" data-reveal="fade" style={{ marginBottom: 20 }}>
             <Pendant height={110} id="hero" />
           </div>
-          <span className="pill">
-            <span className="spark">✦</span> An MCP for Claude
+          <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
+            <span className="spark">✦</span> A remote MCP server for Claude
           </span>
-          <h1>
-            Seven waves.
+          <h1 data-reveal style={{ ["--delay" as string]: "450ms" }}>
+            <Words text="Seven waves." />
             <br />
-            <em>Seven wishes.</em>
+            <em><Words text="Seven wishes." start={2} /></em>
           </h1>
-          <p className="lede">
-            In Rio on New Year&apos;s Eve, people wear white, walk into the ocean at midnight and jump seven
-            waves, one wish for each. Seven Waves lets Claude turn yours into a living vision board, and keeps
-            them with you all year.
+          <p className="lede" data-reveal style={{ ["--delay" as string]: "1000ms", ["--step" as string]: "22ms" }}>
+            <Words text="In Rio on New Year's Eve, people walk into the ocean at midnight and jump seven waves, one wish for each. Seven Waves brings that ritual to Claude: it turns your seven wishes into a living vision board, then checks in with you all year." />
           </p>
-          <div className="actions">
+          <div className="actions" data-reveal="fade" style={{ ["--delay" as string]: "1900ms" }}>
             <a className="btn btn-solid" href="#connect">Add to Claude</a>
             <a className="btn btn-glass" href="#ask">Try it</a>
           </div>
         </div>
       </section>
 
-      <div className="strip">
-        <span><b>7</b>waves</span>
+      <div className="strip" data-reveal="fade">
         <span><b>9</b>tools</span>
-        <span><b>1</b>guided ritual</span>
-        <span><b>365</b>days of follow-through</span>
+        <span><b>1</b>guided prompt</span>
+        <span><b>2</b>resources</span>
+        <span><b>0</b>accounts needed</span>
       </div>
 
       <section className="section wrap" id="how">
         <div className="section-head">
           <p className="eyebrow">How it works</p>
-          <h2>
-            From the shoreline <em>to the board.</em>
+          <h2 data-reveal>
+            <Words text="From the shoreline" /> <em><Words text="to the board." start={3} /></em>
           </h2>
-          <p>You speak your intentions. Claude does the art direction. The board lives at its own link.</p>
+          <p>You tell Claude your wishes. Seven Waves saves them, Claude art-directs the board, and the board lives at its own shareable link.</p>
         </div>
-        <div className="grid3">
+        <div className="grid3" data-reveal="fade" style={{ ["--delay" as string]: "300ms" }}>
           <div className="card">
             <p className="eyebrow">01 · Cast</p>
             <h3>Seven wishes, in your words</h3>
-            <p>Claude asks for one wish per wave and keeps your exact phrasing.</p>
+            <p>Claude asks for one wish per wave and saves each one in your exact words.</p>
             <div className="mock">
               <div className="bubble">Let&apos;s do Seven Waves for 2027. I&apos;m in Rio.</div>
               <div className="tool"><i /> <code>start_ritual</code><span className="ok">✓</span></div>
@@ -67,7 +67,7 @@ export default function Home() {
           <div className="card">
             <p className="eyebrow">02 · Compose</p>
             <h3>An editorial board, art directed</h3>
-            <p>Headlines, words, palettes and imagery for every wave, laid out like a moodboard.</p>
+            <p>A headline, key words, a palette and an image idea for every wave, laid out like a moodboard.</p>
             <div className="mock" style={{ flexDirection: "row", gap: 8 }}>
               {PREVIEW.map((p, i) => (
                 <div key={i} style={{ flex: 1 }}>
@@ -79,7 +79,7 @@ export default function Home() {
           <div className="card">
             <p className="eyebrow">03 · Share</p>
             <h3>A link worth posting</h3>
-            <p>Every board gets its own page and a preview image, ready for the first day of the year.</p>
+            <p>Every board gets its own page and a link preview image, ready to post on the first day of the year.</p>
             <div className="mock">
               <div className="tool"><i /> <code>compose_board</code><span className="ok">✓</span></div>
               <div className="tool"><i /> <code>share_board</code><span className="ok">✓</span></div>
@@ -93,15 +93,16 @@ export default function Home() {
         <div className="split">
           <div className="section-head" style={{ marginBottom: 0 }}>
             <p className="eyebrow">All year</p>
-            <h2>
-              Most resolutions fade by February. <em>These remember.</em>
+            <h2 data-reveal>
+              <Words text="Most resolutions fade by February." /> <em><Words text="These remember." start={5} /></em>
             </h2>
             <p>
-              Log moments against each wish. Monthly check-ins find the quiet waves and suggest one small step.
-              Lived wishes turn vivid on the board; untouched ones stay soft.
+              Tell Claude when something happens and it logs the moment against the right wish. Monthly check-ins
+              find the quiet waves and suggest one small next step. Wishes you live turn vivid on the board, and
+              the ones still waiting stay soft.
             </p>
           </div>
-          <div className="card" style={{ padding: 22 }}>
+          <div className="card" data-reveal="fade" style={{ padding: 22, ["--delay" as string]: "300ms" }}>
             <div className="mock" style={{ marginTop: 0 }}>
               <div className="tool"><i style={{ background: "#F2856D" }} /> <code>reflect</code> · wave III<span className="ok">+15%</span></div>
               <div className="tool"><i /> <code>wave_check</code> · quietest: V</div>
@@ -109,18 +110,18 @@ export default function Home() {
               <div className="tool"><i /> <code>evolve_board</code><span className="ok">✓</span></div>
             </div>
             <div style={{ display: "flex", gap: 28, marginTop: 26, padding: "0 6px" }}>
-              <div className="stat">12<small>check-ins</small></div>
-              <div className="stat">1<small>small step a week</small></div>
+              <div className="stat">12<small>monthly check-ins</small></div>
+              <div className="stat">1<small>small step at a time</small></div>
             </div>
           </div>
         </div>
       </section>
 
       <section className="wrap" id="ask">
-        <div className="aurora ask-section">
+        <div className="sunset ask-section">
           <p className="eyebrow">✦ Ask</p>
-          <h2>
-            What do you <em>want this year to feel like?</em>
+          <h2 data-reveal>
+            <Words text="What do you" /> <em><Words text="want this year to feel like?" start={3} /></em>
           </h2>
           <AskBox
             mode="claude"
@@ -135,11 +136,12 @@ export default function Home() {
       </section>
 
       <section className="section wrap" id="connect">
-        <div className="aurora connect">
+        <div className="connect tide-card">
+          <Tide />
           <div className="center-mark">
             <Pendant height={72} id="cta" />
           </div>
-          <h2 style={{ marginTop: 18 }}>Bring it to Claude.</h2>
+          <h2 data-reveal style={{ marginTop: 18 }}><Words text="Bring it to Claude." /></h2>
           <div className="endpoint">
             <span className="spark">✦</span> {siteUrl()}/api/mcp
           </div>
@@ -148,6 +150,7 @@ export default function Home() {
             <span><b>2</b>Add custom connector</span>
             <span><b>3</b>&ldquo;Let&apos;s do Seven Waves&rdquo;</span>
           </div>
+          <p className="works-with">Works with Claude · Claude Code · Cursor · VS Code · any client that supports remote MCP</p>
           <p className="docs-link"><a href="/docs">Setup for Claude Code, Cursor and VS Code →</a></p>
         </div>
       </section>

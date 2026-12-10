@@ -96,11 +96,44 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
       </>
     ),
   },
+  security: {
+    title: "Security",
+    updated: "December 2026",
+    body: (
+      <>
+        <h2>How Seven Waves is built</h2>
+        <ul>
+          <li>Served only over HTTPS from Vercel. Data is stored in Upstash Redis.</li>
+          <li>No accounts, passwords or payment details are ever collected.</li>
+          <li>Every tool input has a length limit, and requests are rate limited per client.</li>
+          <li>No tool deletes data. Each tool declares whether it only reads or also writes.</li>
+          <li>Board ids are long and random, so links can&apos;t be guessed.</li>
+        </ul>
+        <h2>Reporting a vulnerability</h2>
+        <p>
+          Please report security issues privately through{" "}
+          <a href="https://github.com/elizabethxuu/sevenwaves/security">GitHub security advisories</a>
+          {contact ? (
+            <>
+              {" "}or by email to <a href={`mailto:${contact}`}>{contact}</a>
+            </>
+          ) : null}
+          . Please don&apos;t open a public issue for security problems.
+        </p>
+      </>
+    ),
+  },
   "release-notes": {
     title: "Release Notes",
     updated: "December 2026",
     body: (
       <>
+        <h2>1.2 · December 2026</h2>
+        <ul>
+          <li>Words reveal as you scroll, and the Connect card has its own background.</li>
+          <li>Rate limiting, a public status check at /api/health, and a Security page.</li>
+          <li>Link previews, a sitemap and a 404 page. Clearer descriptions across the site.</li>
+        </ul>
         <h2>1.1 · December 2026</h2>
         <ul>
           <li>New spiral wave mark.</li>

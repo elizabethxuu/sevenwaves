@@ -16,9 +16,9 @@ export function Tide() {
       <defs>
         <linearGradient id="tide-g" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset=".55" stopColor="#E9FBFB" />
+          <stop offset=".55" stopColor="#E8FBF5" />
           <stop offset=".8" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#D8F4F6" />
+          <stop offset="1" stopColor="#D6F5EC" />
         </linearGradient>
       </defs>
       {lines.map((l, i) => (

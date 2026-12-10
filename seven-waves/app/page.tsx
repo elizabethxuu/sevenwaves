@@ -118,7 +118,7 @@ export default function Home() {
       </section>
 
       <section className="wrap" id="ask">
-        <div className="aurora ask-section">
+        <div className="sunset ask-section">
           <p className="eyebrow">✦ Ask</p>
           <h2 data-reveal>
             <Words text="What do you" /> <em><Words text="want this year to feel like?" start={3} /></em>

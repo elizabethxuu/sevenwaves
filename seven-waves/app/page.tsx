@@ -32,7 +32,7 @@ export default function Home() {
             <Words text="In Rio on New Year's Eve, people walk into the ocean at midnight and jump seven waves, one wish for each. Seven Waves brings that ritual to Claude: it turns your seven wishes into a living vision board, then checks in with you all year." />
           </p>
           <div className="actions" data-reveal="fade" style={{ ["--delay" as string]: "1900ms" }}>
-            <a className="btn btn-solid" href="#connect">Add to Claude</a>
+            <a className="btn btn-solid" href="#connect">Add to your AI</a>
             <a className="btn btn-glass" href="#ask">Try it</a>
           </div>
         </div>

@@ -21,7 +21,7 @@ export default function Home() {
             <Pendant height={110} id="hero" />
           </div>
           <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
-            <span className="spark">✦</span> A remote MCP server for Claude
+            <span className="spark">✦</span> A remote MCP server for your AI
           </span>
           <h1 data-reveal style={{ ["--delay" as string]: "450ms" }}>
             <Words text="Seven waves." />
@@ -29,7 +29,7 @@ export default function Home() {
             <em><Words text="Seven wishes." start={2} /></em>
           </h1>
           <p className="lede" data-reveal style={{ ["--delay" as string]: "1000ms", ["--step" as string]: "22ms" }}>
-            <Words text="In Rio on New Year's Eve, people walk into the ocean at midnight and jump seven waves, one wish for each. Seven Waves brings that ritual to Claude: it turns your seven wishes into a living vision board, then checks in with you all year." />
+            <Words text="In Rio on New Year's Eve, people walk into the ocean at midnight and jump seven waves, one wish for each. Seven Waves brings that ritual to your AI: it turns your seven wishes into a living vision board, then checks in with you all year." />
           </p>
           <div className="actions" data-reveal="fade" style={{ ["--delay" as string]: "1900ms" }}>
             <a className="btn btn-solid" href="#connect">Add to your AI</a>
@@ -39,7 +39,7 @@ export default function Home() {
       </section>
 
       <div className="strip" data-reveal="fade">
-        <span><b>9</b>tools</span>
+        <span><b>10</b>tools</span>
         <span><b>1</b>guided prompt</span>
         <span><b>2</b>resources</span>
         <span><b>0</b>accounts needed</span>
@@ -141,7 +141,7 @@ export default function Home() {
           <div className="center-mark">
             <Pendant height={72} id="cta" />
           </div>
-          <h2 data-reveal style={{ marginTop: 18 }}><Words text="Bring it to Claude." /></h2>
+          <h2 data-reveal style={{ marginTop: 18 }}><Words text="Bring it to your AI." /></h2>
           <div className="endpoint">
             <span className="spark">✦</span> {siteUrl()}/api/mcp
           </div>

@@ -16,10 +16,17 @@ const TOOLS: [string, string, string][] = [
   ["wave_check", "A monthly check-in across all seven waves: moving, quiet or lived. Read-only.", "ritual_id"],
   ["next_tide", "Find the quietest wave and commit one small action for it.", "ritual_id, wave?, action?"],
   ["evolve_board", "Refresh the living board, optionally rewording one wave.", "ritual_id, revise?"],
+  ["delete_ritual", "Permanently delete a ritual and its board. Needs confirm: \"delete\".", "ritual_id, confirm"],
 ];
 
 export default function Docs() {
   const mcp = `${siteUrl()}/api/mcp`;
+  const cursorInstall = `https://cursor.com/en/install-mcp?name=seven-waves&config=${encodeURIComponent(
+    Buffer.from(JSON.stringify({ url: mcp })).toString("base64"),
+  )}`;
+  const vscodeInstall = `https://insiders.vscode.dev/redirect/mcp/install?name=seven-waves&config=${encodeURIComponent(
+    JSON.stringify({ type: "http", url: mcp }),
+  )}`;
   return (
     <main className="legal docs">
       <p className="eyebrow">Documentation</p>
@@ -37,10 +44,16 @@ export default function Docs() {
       <h3>Claude Code</h3>
       <pre><code>{`claude mcp add --transport http seven-waves ${mcp}`}</code></pre>
       <h3>Cursor</h3>
-      <p>Add to <code>~/.cursor/mcp.json</code>:</p>
+      <p>
+        <a className="install-btn" href={cursorInstall}>Install in Cursor</a>
+      </p>
+      <p>Or add to <code>~/.cursor/mcp.json</code>:</p>
       <pre><code>{`{\n  "mcpServers": {\n    "seven-waves": { "url": "${mcp}" }\n  }\n}`}</code></pre>
       <h3>VS Code</h3>
-      <p>Add to <code>.vscode/mcp.json</code>:</p>
+      <p>
+        <a className="install-btn" href={vscodeInstall}>Install in VS Code</a>
+      </p>
+      <p>Or add to <code>.vscode/mcp.json</code>:</p>
       <pre><code>{`{\n  "servers": {\n    "seven-waves": { "type": "http", "url": "${mcp}" }\n  }\n}`}</code></pre>
       <h3>Clients that only support stdio</h3>
       <pre><code>{`npx -y mcp-remote ${mcp}`}</code></pre>
@@ -77,6 +90,7 @@ export default function Docs() {
         <li>&ldquo;Log a reflection on wave three: I booked the surf trip.&rdquo;</li>
         <li>&ldquo;Do my monthly wave check.&rdquo;</li>
         <li>&ldquo;Which wish have I been neglecting? Give me one small step.&rdquo;</li>
+        <li>&ldquo;Delete my Seven Waves.&rdquo;</li>
       </ul>
 
       <h2>Example</h2>
@@ -95,7 +109,7 @@ Claude: → cast_wish { wave: 1, wish: "Wake up on a new coastline every season"
       <ul>
         <li>120 requests a minute per client. Past that, the server answers with HTTP 429 and a retry time.</li>
         <li>Wishes up to 280 characters, reflections up to 1,000, names up to 60.</li>
-        <li>No tool deletes data. Read-only tools are marked with <code>readOnlyHint</code>.</li>
+        <li>Read-only tools are marked with <code>readOnlyHint</code>. The one delete tool is marked <code>destructiveHint</code> and needs an explicit confirmation.</li>
       </ul>
 
       <h2>Status and versions</h2>

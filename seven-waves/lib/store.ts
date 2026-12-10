@@ -86,6 +86,11 @@ export async function createRitual(input: { name: string; year: number; place?: 
   return saveRitual(ritual);
 }
 
+export async function deleteRitual(id: string): Promise<boolean> {
+  if (redis) return (await redis.del(key(id))) > 0;
+  return memory.delete(id);
+}
+
 export async function requireRitual(id: string): Promise<Ritual> {
   const r = await getRitual(id);
   if (!r) throw new Error(`No ritual found with id "${id}". Start one with start_ritual.`);
@@ -137,7 +142,7 @@ export const boardUrl = (id: string) => `${siteUrl()}/board/${id}`;
 
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
 
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 
 /** Fixed-window rate limit per client IP (120 requests a minute). Skipped when Redis isn't configured. */
 export async function rateLimited(req: Request, limit = 120): Promise<boolean> {

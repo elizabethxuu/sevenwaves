@@ -354,5 +354,20 @@ async function guarded(req: Request) {
   return handler(req);
 }
 
-export { guarded as GET, guarded as POST, guarded as DELETE };
+// A browser visiting the server address gets the setup page instead of a
+// connection that hangs. MCP clients talk to this endpoint over POST; the
+// optional standalone GET stream isn't used, so it answers 405 right away
+// (allowed by the Streamable HTTP spec) instead of timing out.
+async function get(req: Request) {
+  const accept = req.headers.get("accept") ?? "";
+  if (accept.includes("text/html")) {
+    return Response.redirect(new URL("/docs", req.url), 307);
+  }
+  return new Response(
+    JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Method not allowed. Send MCP requests with POST." } }),
+    { status: 405, headers: { Allow: "POST, DELETE", "Content-Type": "application/json" } },
+  );
+}
+
+export { get as GET, guarded as POST, guarded as DELETE };
 export const maxDuration = 30;

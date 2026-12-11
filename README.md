@@ -38,7 +38,7 @@ On Copacabana at midnight on New Year's Eve, people dressed in white wade into t
 ## Connect
 
 **Server URL:** `https://sevenwaves.app/api/mcp`
-Remote · Streamable HTTP · No sign-in required · Version 1.0.0 · Official MCP Registry: `app.sevenwaves/seven-waves` · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
+Remote · Streamable HTTP · No sign-in required · Version 1.1.0 · Official MCP Registry: `app.sevenwaves/seven-waves` · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
 
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=seven-waves&config=eyJ1cmwiOiJodHRwczovL3NldmVud2F2ZXMuYXBwL2FwaS9tY3AifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=seven-waves&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//sevenwaves.app/api/mcp%22%7D)
@@ -78,6 +78,9 @@ Every tool ships MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotent
 - **Input limits:** wishes up to 280 characters, reflections up to 1,000, names up to 60.
 - **Status:** [`/api/health`](https://sevenwaves.app/api/health) reports version, transport and storage health as JSON.
 - **Storage:** Upstash Redis, served over HTTPS from Vercel.
+- **The board in the chat:** in Claude and other apps that support MCP Apps, the board appears right in the conversation.
+- **Real photos:** each wave gets an openly licensed photo with credit (via Openverse), or your own photo link.
+- **Monthly wave checks:** every board comes with a calendar file, so a check-in reminder arrives on the 1st of each month.
 - **Coming back:** every ritual gets a recovery phrase (four words and a number). In a new chat, say *"Find my Seven Waves, my phrase is …"*.
 - **Private by design:** board links use a public share id, so a shared board can't be edited or deleted. Changes need the private `ritual_id`.
 - **Structured results:** key tools return `structuredContent` with an `outputSchema`.

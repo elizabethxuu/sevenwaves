@@ -43,10 +43,36 @@ export default async function BoardPage({ params }: Props) {
     const wish = r.wishes.find((x) => x.wave === w.wave);
     pins.push(
       <div className="pin bare" key={`t${w.wave}`}>
-        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={HEIGHTS[i % HEIGHTS.length]}>
+        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={HEIGHTS[i % HEIGHTS.length]} photo={w.photo}>
           <span className="num">{ROMAN[w.wave]}</span>
-          <span className="ai">✦ Claude</span>
-          <p className="caption">{clean(w.imagery)}</p>
+          <span className="ai">{w.photo ? "✦ Photo" : "✦ AI"}</span>
+          <p className="caption">
+            {clean(w.imagery)}
+            {w.photo && (
+              <span className="credit">
+                Photo:{" "}
+                {w.photo.creditUrl ? (
+                  <a href={w.photo.creditUrl} target="_blank" rel="noopener noreferrer nofollow">
+                    {w.photo.credit}
+                  </a>
+                ) : (
+                  w.photo.credit
+                )}
+                {w.photo.license && (
+                  <>
+                    {" · "}
+                    {w.photo.licenseUrl ? (
+                      <a href={w.photo.licenseUrl} target="_blank" rel="noopener noreferrer nofollow">
+                        {w.photo.license}
+                      </a>
+                    ) : (
+                      w.photo.license
+                    )}
+                  </>
+                )}
+              </span>
+            )}
+          </p>
         </Tile>
       </div>,
     );
@@ -100,7 +126,7 @@ export default async function BoardPage({ params }: Props) {
           <Pendant height={84} id="bh" />
         </div>
         <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
-          <span className="spark">✦</span> Composed by Claude
+          <span className="spark">✦</span> Composed with AI
         </span>
         <h1 className="year" data-reveal style={{ ["--delay" as string]: "400ms" }}>
           <Words text={String(r.year)} />
@@ -148,6 +174,9 @@ export default async function BoardPage({ params }: Props) {
         <p data-reveal style={{ ["--step" as string]: "60ms" }}>
           <Words text={clean(b.closing)} />
         </p>
+        <a className="pill calendar-pill" href={`/board/${id}/calendar.ics`}>
+          <span className="spark">✦</span> Add monthly wave checks to your calendar
+        </a>
       </section>
     </main>
   );

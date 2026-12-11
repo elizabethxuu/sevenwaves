@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 const TOOLS: [string, string, string][] = [
   ["start_ritual", "Begin a ritual for a year. Returns a private ritual id, a recovery phrase and the public board link.", "name, year, place?"],
   ["cast_wish", "Record the wish for one of the seven waves, in the person's own words.", "ritual_id, wave, wish, feeling?"],
-  ["compose_board", "Art-direct the board: a headline, words, palette and image idea for each wave.", "ritual_id, title, intention, waves[], closing"],
-  ["share_board", "Return the public board link and its preview image. Read-only.", "ritual_id"],
+  ["compose_board", "Art-direct the board: a headline, words, palette, image idea and real photo for each wave. Shows the board in the chat.", "ritual_id, title, intention, waves[], closing, photos?"],
+  ["share_board", "Return the public board link, preview image and monthly calendar link. Shows the board in the chat. Read-only.", "ritual_id"],
   ["find_my_ritual", "Bring a ritual back in a new chat with its recovery phrase. Read-only.", "recovery_phrase"],
   ["recovery_phrase", "Create a recovery phrase for a ritual made before phrases existed.", "ritual_id"],
   ["get_ritual", "Read a ritual back: the seven goals, board status and reflection count. Read-only.", "ritual_id"],
@@ -109,6 +109,9 @@ export default function Docs() {
           ["Structured output", "start_ritual, find_my_ritual, share_board, get_ritual and wave_check declare an outputSchema and return structuredContent."],
           ["Prompts", "1: seven_waves_ritual, the guided New Year's ritual."],
           ["Resources", "2 templates: board://{ritual_id} and wishes://{ritual_id}."],
+          ["MCP Apps", "share_board, compose_board and evolve_board show the board inside the chat in hosts that support MCP Apps (ui://seven-waves/board.html). Other clients get the same text and structured result."],
+          ["Photos", "compose_board finds an openly licensed photo per wave on Openverse, with credit and license. photo_url uses the person's own photo. photos: false keeps the board abstract."],
+          ["Calendar", "Every board has a monthly wave-check calendar file at /board/{share_id}/calendar.ics, also returned as calendar_url."],
           ["Icons", "Server and tool icons, plus a title and website in serverInfo."],
           ["Limits", "120 requests a minute per client, bounded inputs."],
         ].map(([k, v]) => (
@@ -127,6 +130,13 @@ export default function Docs() {
         <code>coral-tide-linen-moon-42</code>. In any new chat, say &ldquo;Find my Seven Waves, my phrase is
         coral-tide-linen-moon-42&rdquo; and <code>find_my_ritual</code> brings the ritual back. Only a hash of the phrase
         is stored. Board links use a separate public id, so sharing a board never lets anyone change it.
+      </p>
+
+      <h2>Monthly wave checks</h2>
+      <p>
+        An MCP server can&apos;t message you first, so Seven Waves gives every board a calendar file. Add it once and a
+        reminder arrives on the 1st of each month with a link that starts your wave check in Claude. There&apos;s no
+        account or email list.
       </p>
 
       <h2>Official MCP Registry</h2>

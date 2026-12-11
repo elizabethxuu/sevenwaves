@@ -45,6 +45,13 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           stored, so it can&apos;t be shown again. Board links use a separate public id, so sharing a board never lets
           anyone change or delete it.
         </p>
+        <h2>Photos and calendar reminders</h2>
+        <p>
+          When a board is composed, Seven Waves searches Openverse, a free catalog of openly licensed images, using each
+          wave&apos;s short image idea (never your wish text or name), and shows the photo with its creator and license.
+          Those photos load from api.openverse.org. If you give a link to your own photo, it loads from wherever you host
+          it. The monthly wave-check calendar file is something you add yourself; Seven Waves never emails you.
+        </p>
         <h2>Usage numbers</h2>
         <p>
           Seven Waves counts how many rituals and boards exist in total, and uses Vercel Web Analytics for anonymous page
@@ -148,6 +155,12 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
     updated: "December 2026",
     body: (
       <>
+        <h2>1.1 · December 2026</h2>
+        <ul>
+          <li>Real photos: each wave gets an openly licensed photo with credit, or your own photo link.</li>
+          <li>Monthly wave checks: add one calendar file and every month brings a reminder that starts your check-in.</li>
+          <li>The board inside the chat: Claude and other apps that support MCP Apps now show your board right in the conversation.</li>
+        </ul>
         <h2>1.0 · December 2026</h2>
         <p>The first public release of Seven Waves.</p>
         <ul>

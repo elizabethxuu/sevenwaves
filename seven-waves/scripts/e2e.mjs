@@ -75,12 +75,36 @@ const waves = Array.from({ length: 7 }, (_, i) => ({
   palette: ["#F4E9D8", "#6CCDB8"],
   imagery: "a white sail at dawn",
 }));
-check(
-  "compose_board",
-  (await call("compose_board", { ritual_id: ritual, title: "Test 2027", intention: "A test year.", waves, closing: "Onward." })).ok,
-);
+const composed = await call("compose_board", { ritual_id: ritual, title: "Test 2027", intention: "A test year.", waves, closing: "Onward." });
+check("compose_board returns the board as structured data", composed.ok && composed.data?.waves?.length === 7 && composed.data?.title === "Test 2027");
+check("compose_board returns a calendar link", /\/calendar\.ics$/.test(composed.data?.calendar_url ?? ""));
+const withPhotos = composed.data?.waves?.filter((w) => w.photo?.src && w.photo?.credit).length ?? 0;
+if (process.env.EXPECT_PHOTOS) check("compose_board found a credited photo for each wave", withPhotos === 7, `${withPhotos}/7`);
+const own = await call("evolve_board", { ritual_id: ritual, revise: { wave: 2, photo_url: "https://example.com/my-beach.jpg" } });
+check("a person's own photo link is used for a wave", own.data?.waves?.find((w) => w.wave === 2)?.photo?.own === true);
+const bad = await call("evolve_board", { ritual_id: ritual, revise: { wave: 3, photo_url: "http://insecure.example.com/x.jpg" } });
+check("non-https photo links are ignored", bad.ok && !bad.data?.waves?.find((w) => w.wave === 3)?.photo?.own);
 const share = await call("share_board", { ritual_id: ritual });
 check("share_board returns the public link", share.ok && share.data?.board_url === boardLink);
+check("share_board returns the board for the in-chat view", share.data?.waves?.length === 7 && Boolean(share.data?.calendar_url));
+
+// --- in-chat board (MCP Apps) ---
+const appTools = tools.filter((t) => t._meta?.ui?.resourceUri === "ui://seven-waves/board.html").map((t) => t.name).sort();
+check("share_board, compose_board and evolve_board open the in-chat board", appTools.join(",") === "compose_board,evolve_board,share_board", appTools.join(","));
+const ui = (await rpc("resources/read", { uri: "ui://seven-waves/board.html" })).result?.contents?.[0];
+check("in-chat board resource has the MCP App type", ui?.mimeType === "text/html;profile=mcp-app" && ui?.text?.includes("ontoolresult"));
+check("in-chat board declares its allowed origins", Array.isArray(ui?._meta?.ui?.csp?.resourceDomains));
+const vendor = await fetch(`${BASE}/vendor/mcp-apps-2.0.4.js`);
+check("in-chat client script is served with CORS", vendor.status === 200 && vendor.headers.get("access-control-allow-origin") === "*");
+const font = await fetch(`${BASE}/fonts/corm.woff2`);
+check("in-chat fonts are served with CORS", font.status === 200 && font.headers.get("access-control-allow-origin") === "*");
+
+// --- monthly calendar ---
+const cal = await fetch(composed.data?.calendar_url?.replace(/^https?:\/\/[^/]+/, BASE) ?? `${BASE}/nope`);
+const ics = await cal.text();
+check("calendar file is a valid monthly event", cal.status === 200 && (cal.headers.get("content-type") ?? "").startsWith("text/calendar") && ics.includes("BEGIN:VEVENT") && ics.includes("RRULE:FREQ=MONTHLY;BYMONTHDAY=1") && ics.includes("\r\n"));
+check("calendar lines are folded to 75 octets", ics.split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75));
+check("calendar never contains the private id", !ics.includes(ritual));
 check("reflect", (await call("reflect", { ritual_id: ritual, wave: 3, note: "Booked the trip." })).ok);
 check("wave_check", (await call("wave_check", { ritual_id: ritual })).ok);
 check("next_tide", (await call("next_tide", { ritual_id: ritual })).ok);
@@ -101,6 +125,8 @@ check("board page loads from the public link", (await fetch(`${BASE}${boardPath}
 check("private id does not open the board", (await fetch(`${BASE}/board/${ritual}`)).status === 404);
 const html = await (await fetch(`${BASE}${boardPath}`)).text();
 check("board page never contains the private id", !html.includes(ritual));
+check("board page links the monthly calendar", html.includes("/calendar.ics"));
+if (process.env.EXPECT_PHOTOS) check("board page shows photos with credit", html.includes('class="tile-photo"') && html.includes("Photo:"));
 const ask = await fetch(`${BASE}/api/ask`, {
   method: "POST",
   headers: { "Content-Type": "application/json" },

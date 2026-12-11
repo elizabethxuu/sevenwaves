@@ -31,3 +31,9 @@ Seven Waves is based on a New Year's Eve tradition in Rio de Janeiro: people wal
 - next_tide: suggest and commit one small step for the quietest wave
 - evolve_board: refresh the living board
 - delete_ritual: permanently delete a ritual and its board
+
+## Also
+
+- Real, openly licensed photos for each wave (via Openverse, with credit), or the person's own photo link
+- A monthly wave-check calendar file for every board
+- The board shows inside the chat in apps that support MCP Apps, including Claude

@@ -2,6 +2,13 @@
 
 All notable changes to Seven Waves. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0 · December 2026
+
+- **Real photos:** `compose_board` finds an openly licensed photo for each wave on Openverse, shown with creator and license. `photo_url` uses the person's own photo; `photos: false` keeps a board abstract.
+- **Monthly wave checks:** every board has a calendar file (`calendar_url`) with a reminder on the 1st of each month that links straight to a check-in.
+- **The board inside the chat:** `share_board`, `compose_board` and `evolve_board` render an interactive board in hosts that support MCP Apps, such as Claude on the web and desktop.
+- `glama.json` for directory listing.
+
 ## 1.0.0 · December 2026
 
 The first public release.

@@ -1,4 +1,5 @@
 import paths from "../../lib/wavepaths.json";
+import type { Photo } from "../../lib/store";
 
 /** Keep the board light: pull every color toward ivory, dark ones more. */
 function soften(hex: string) {
@@ -19,11 +20,13 @@ export function Tile({
   palette,
   seed,
   height,
+  photo,
   children,
 }: {
   palette: string[];
   seed: number;
   height: number;
+  photo?: Photo;
   children?: React.ReactNode;
 }) {
   const [a, b = a, c = b] = palette.map(soften);
@@ -36,7 +39,12 @@ export function Tile({
   ].join(",");
   const tilt = -8 + (seed % 5) * 4;
   return (
-    <div className="tile" style={{ height, background: bg }}>
+    <div className={photo ? "tile has-photo" : "tile"} style={{ height, background: bg }}>
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="tile-photo" src={photo.src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+      )}
+      {photo && <div className="tile-wash" style={{ background: bg }} />}
       <svg className="tile-waves" viewBox="0 0 48 48" preserveAspectRatio="none" style={{ transform: `rotate(${tilt}deg) scale(1.4)` }}>
         {(paths as string[]).map((d, i) => (
           <path key={i} d={d} fill="none" stroke="#fff" strokeWidth={0.35} opacity={0.55 - i * 0.05} />

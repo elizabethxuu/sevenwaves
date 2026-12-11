@@ -51,7 +51,8 @@ async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
     const checks = await Promise.all(
       ranked.map(async (r) => {
         if (await loads(r.thumbnail!)) return r.thumbnail!;
-        if (r.url && proxyAllowed(r.url) && (await loads(r.url))) return r.url;
+        const orig = r.url ? smaller(r.url) : null;
+        if (orig && proxyAllowed(orig) && (await loads(orig))) return orig;
         return null;
       }),
     );
@@ -61,7 +62,7 @@ async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
     const license = `${pick.license.toUpperCase()}${pick.license_version ? ` ${pick.license_version}` : ""}`;
     return {
       src: checks[i]!,
-      ...(pick.url && proxyAllowed(pick.url) && pick.url !== checks[i] ? { original: pick.url } : {}),
+      ...(pick.url && proxyAllowed(smaller(pick.url)) && smaller(pick.url) !== checks[i] ? { original: smaller(pick.url) } : {}),
       credit: pick.creator ? `${pick.creator}` : "Unknown creator",
       creditUrl: pick.creator_url ?? pick.foreign_landing_url ?? undefined,
       license: pick.license === "cc0" ? "CC0" : pick.license === "pdm" ? "Public domain" : `CC ${license}`,
@@ -74,6 +75,15 @@ async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
 }
 
 const UA = "SevenWaves/1.0 (+https://sevenwaves.app)";
+
+/** WordPress Photo Directory originals are huge: ask its image CDN for a 1200px copy. */
+function smaller(u: string): string {
+  try {
+    const x = new URL(u);
+    if (x.hostname === "pd.w.org") return `https://i0.wp.com/pd.w.org${x.pathname}?w=1200`;
+  } catch {}
+  return u;
+}
 
 /** True when the link answers with an image within a few seconds. */
 async function loads(u: string): Promise<boolean> {
@@ -93,7 +103,13 @@ export function proxyAllowed(u: string): boolean {
   try {
     const { protocol, hostname } = new URL(u);
     if (protocol !== "https:") return false;
-    return hostname === "upload.wikimedia.org" || hostname === "live.staticflickr.com" || /^farm\d+\.staticflickr\.com$/.test(hostname);
+    if (hostname === "i0.wp.com") return new URL(u).pathname.startsWith("/pd.w.org/");
+    return (
+      hostname === "upload.wikimedia.org" ||
+      hostname === "live.staticflickr.com" ||
+      /^farm\d+\.staticflickr\.com$/.test(hostname) ||
+      hostname === "pd.w.org"
+    );
   } catch {
     return false;
   }

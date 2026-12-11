@@ -15,4 +15,4 @@ The first public release.
 - **Private by design:** board links use a public share id, so a shared board can't be changed or deleted. Changes need the private `ritual_id`. `delete_ritual` removes everything and needs `confirm: "delete"`.
 - **For MCP clients:** 12 tools with annotations, structured results (`outputSchema` and `structuredContent`) on five of them, the `seven_waves_ritual` prompt, `board://` and `wishes://` resources, server and tool icons, and one-click install for Cursor and VS Code.
 - **Reliability:** 120 requests a minute per client, `/api/health`, an end-to-end test suite in CI and an hourly uptime check.
-- **Discovery:** per-page canonical URLs, structured data, `llms.txt`, `glama.json`, docs, and the official MCP Registry listing `app.sevenwaves/seven-waves`.
+- **Discovery:** per-page canonical URLs, structured data, `llms.txt`, docs, and the official MCP Registry listing `app.sevenwaves/seven-waves`.

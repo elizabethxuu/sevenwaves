@@ -256,7 +256,7 @@ export const boardUrl = (r: Ritual) => `${siteUrl()}/board/${r.shareId ?? r.id}`
 
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
 
-export const VERSION = "1.4.1";
+export const VERSION = "1.4.2";
 
 /** Fixed-window rate limit per client IP (120 requests a minute). Skipped when Redis isn't configured. */
 export async function rateLimited(req: Request, limit = 120): Promise<boolean> {

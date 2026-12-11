@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
-import { siteUrl } from "../../lib/store";
+import { siteUrl, VERSION } from "../../lib/store";
+import { JsonLd } from "../components/JsonLd";
+
+const TITLE = "Seven Waves MCP server docs · Setup, tools and capabilities";
+const DESCRIPTION =
+  "Connect the Seven Waves vision board MCP server to Claude, Claude Code, Cursor or VS Code. Every tool, prompt, resource and capability, plus the official MCP Registry name.";
 
 export const metadata: Metadata = {
-  title: "Docs · Seven Waves",
-  description: "Connect the Seven Waves MCP server to Claude, Claude Code, Cursor or VS Code, and see every tool, prompt and resource.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/docs" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/docs" },
+  twitter: { title: TITLE, description: DESCRIPTION },
 };
 
 const TOOLS: [string, string, string][] = [
-  ["start_ritual", "Begin a ritual for a year. Returns a ritual id used by every other tool.", "name, year, place?"],
+  ["start_ritual", "Begin a ritual for a year. Returns a private ritual id, a recovery phrase and the public board link.", "name, year, place?"],
   ["cast_wish", "Record the wish for one of the seven waves, in the person's own words.", "ritual_id, wave, wish, feeling?"],
   ["compose_board", "Art-direct the board: a headline, words, palette and image idea for each wave.", "ritual_id, title, intention, waves[], closing"],
   ["share_board", "Return the public board link and its preview image. Read-only.", "ritual_id"],
   ["find_my_ritual", "Bring a ritual back in a new chat with its recovery phrase. Read-only.", "recovery_phrase"],
   ["recovery_phrase", "Create a recovery phrase for a ritual made before phrases existed.", "ritual_id"],
-  ["get_ritual", "Read a ritual back: wishes, board status and reflection count. Read-only.", "ritual_id"],
-  ["reflect", "Log a moment against a wish. Each reflection makes that wave more vivid.", "ritual_id, wave, note, date?"],
+  ["get_ritual", "Read a ritual back: the seven goals, board status and reflection count. Read-only.", "ritual_id"],
+  ["reflect", "Log progress on a goal. Each reflection makes that wave more vivid on the board.", "ritual_id, wave, note, date?"],
   ["wave_check", "A monthly check-in across all seven waves: moving, quiet or lived. Read-only.", "ritual_id"],
   ["next_tide", "Find the quietest wave and commit one small action for it.", "ritual_id, wave?, action?"],
   ["evolve_board", "Refresh the living board, optionally rewording one wave.", "ritual_id, revise?"],
@@ -29,13 +37,39 @@ export default function Docs() {
   const vscodeInstall = `https://insiders.vscode.dev/redirect/mcp/install?name=seven-waves&config=${encodeURIComponent(
     JSON.stringify({ type: "http", url: mcp }),
   )}`;
+  const base = siteUrl();
   return (
     <main className="legal docs">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: "Seven Waves MCP server documentation",
+          description: DESCRIPTION,
+          url: `${base}/docs`,
+          inLanguage: "en",
+          author: { "@type": "Person", name: "Elizabeth Xu", url: "https://github.com/elizabethxuu" },
+          publisher: { "@type": "Organization", name: "Seven Waves", url: base, logo: `${base}/icon-512.png` },
+          about: { "@type": "SoftwareApplication", name: "Seven Waves", url: base, applicationCategory: "LifestyleApplication" },
+          dateModified: "2026-12-11",
+        }}
+      />
       <p className="eyebrow">Documentation</p>
       <h1>Seven Waves MCP</h1>
-      <p className="updated">Remote MCP server · Streamable HTTP · No sign-in · Version 1.2 · <a href="/api/health">Live status</a> · <a href="https://github.com/elizabethxuu/sevenwaves">Source on GitHub</a></p>
+      <p className="updated">
+        Remote MCP server · Streamable HTTP · No sign-in · Version {VERSION} · <a href="/api/health">Live status</a> ·{" "}
+        <a href="https://github.com/elizabethxuu/sevenwaves">Source code on GitHub</a>
+      </p>
 
       <div className="endpoint docs-endpoint"><span className="spark">✦</span> {mcp}</div>
+
+      <h2>Why Seven Waves</h2>
+      <p>
+        Most vision boards are made once and forgotten. Seven Waves is an AI vision board that stays alive. It starts
+        with a New Year&apos;s ritual from Rio: seven wishes, one for each wave. Your AI turns them into an editorial
+        vision board at its own link. Through the year you log reflections against each wish, a monthly wave check
+        finds the goals that have gone quiet, and the board grows more vivid as you live your annual intentions.
+      </p>
 
       <h2>Connect</h2>
       <h3>Claude</h3>
@@ -59,6 +93,48 @@ export default function Docs() {
       <pre><code>{`{\n  "servers": {\n    "seven-waves": { "type": "http", "url": "${mcp}" }\n  }\n}`}</code></pre>
       <h3>Clients that only support stdio</h3>
       <pre><code>{`npx -y mcp-remote ${mcp}`}</code></pre>
+
+      <h3>Any other MCP client</h3>
+      <p>
+        Any client that supports remote MCP servers over Streamable HTTP can connect with the URL above. No API key or
+        sign-in is needed.
+      </p>
+
+      <h2>Capabilities</h2>
+      <div className="tool-table">
+        {[
+          ["Transport", "Streamable HTTP at /api/mcp. Stateless: each request stands alone."],
+          ["Authentication", "None. Rituals are protected by a private ritual id and a recovery phrase."],
+          ["Tools", "12, each with MCP annotations (readOnlyHint, destructiveHint, idempotentHint, openWorldHint)."],
+          ["Structured output", "start_ritual, find_my_ritual, share_board, get_ritual and wave_check declare an outputSchema and return structuredContent."],
+          ["Prompts", "1: seven_waves_ritual, the guided New Year's ritual."],
+          ["Resources", "2 templates: board://{ritual_id} and wishes://{ritual_id}."],
+          ["Icons", "Server and tool icons, plus a title and website in serverInfo."],
+          ["Limits", "120 requests a minute per client, bounded inputs."],
+        ].map(([k, v]) => (
+          <div className="tool-row" key={k}>
+            <code>{k}</code>
+            <div>
+              <p>{v}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2>Coming back all year</h2>
+      <p>
+        <code>start_ritual</code> returns a recovery phrase of four words and a number, like{" "}
+        <code>coral-tide-linen-moon-42</code>. In any new chat, say &ldquo;Find my Seven Waves, my phrase is
+        coral-tide-linen-moon-42&rdquo; and <code>find_my_ritual</code> brings the ritual back. Only a hash of the phrase
+        is stored. Board links use a separate public id, so sharing a board never lets anyone change it.
+      </p>
+
+      <h2>Official MCP Registry</h2>
+      <p>
+        Seven Waves is published in the official MCP Registry as <code>app.sevenwaves/seven-waves</code>, verified by
+        DNS on sevenwaves.app. The listing is generated from{" "}
+        <a href="https://github.com/elizabethxuu/sevenwaves/blob/main/server.json">server.json on GitHub</a>.
+      </p>
 
       <h2>Tools</h2>
       <div className="tool-table">

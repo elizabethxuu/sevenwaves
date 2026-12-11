@@ -15,8 +15,17 @@ const clean = (s: string) => s.replace(/\s*[—–]\s*/g, " ").replace(/\s+/g, "
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const r = await getPublicRitual(id);
-  if (!r?.board) return { title: "Seven Waves" };
-  return { title: `Seven Waves ${r.year}`, description: clean(r.board.intention) };
+  if (!r?.board) return { title: "Seven Waves", robots: { index: false, follow: false } };
+  const title = `Seven Waves ${r.year}`;
+  const description = clean(r.board.intention);
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    alternates: { canonical: `/board/${id}` },
+    openGraph: { title, description, url: `/board/${id}` },
+    twitter: { title, description },
+  };
 }
 
 const HEIGHTS = [340, 260, 420, 300, 380, 280, 360];

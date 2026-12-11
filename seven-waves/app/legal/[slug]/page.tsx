@@ -5,6 +5,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 const contact = process.env.CONTACT_EMAIL;
 
+const DESCRIPTIONS: Record<string, string> = {
+  privacy: "What Seven Waves stores, who can see a board, how recovery phrases work and how to delete your data.",
+  terms: "Terms of use for Seven Waves, the free vision board MCP server.",
+  accessibility: "How Seven Waves supports keyboard use, screen readers, reduced motion and readable contrast.",
+  security: "How the Seven Waves MCP server protects boards and how to report a vulnerability privately.",
+  "release-notes": "What changed in each version of the Seven Waves MCP server.",
+};
+
 const PAGES: Record<string, { title: string; updated: string; body: React.ReactNode }> = {
   privacy: {
     title: "Privacy Policy",
@@ -145,6 +153,7 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           <li>Recovery phrases and a find_my_ritual tool, so you can come back to your ritual in any chat, all year.</li>
           <li>Board links now use a separate public id. Sharing a board no longer lets anyone change or delete it.</li>
           <li>Structured results for apps, server and tool icons, anonymous usage counts and an hourly uptime check.</li>
+          <li>Better search and accessibility: a canonical address for every page, structured data, self-hosted fonts and stronger text contrast.</li>
         </ul>
         <h2>1.3 · December 2026</h2>
         <ul>
@@ -183,7 +192,17 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: PAGES[slug] ? `${PAGES[slug].title} · Seven Waves` : "Seven Waves" };
+  const page = PAGES[slug];
+  if (!page) return { title: "Seven Waves" };
+  const title = `${page.title} · Seven Waves`;
+  const description = DESCRIPTIONS[slug];
+  return {
+    title,
+    description,
+    alternates: { canonical: `/legal/${slug}` },
+    openGraph: { title, description, url: `/legal/${slug}` },
+    twitter: { title, description },
+  };
 }
 
 export default async function LegalPage({ params }: Props) {

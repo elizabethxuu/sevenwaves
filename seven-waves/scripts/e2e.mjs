@@ -116,6 +116,35 @@ check("phrase no longer finds it after delete", (await call("find_my_ritual", { 
 const health = await (await fetch(`${BASE}/api/health`)).json();
 check("health is ok", health.status === "ok" && health.tools === 12 && health.usage?.rituals >= 1);
 
+// --- search and discovery ---
+const pages = ["/", "/docs", "/legal/privacy", "/legal/terms", "/legal/accessibility", "/legal/security", "/legal/release-notes"];
+for (const p of pages) {
+  const html = await (await fetch(`${BASE}${p}`)).text();
+  const canon = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? "";
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1] ?? "";
+  const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? "";
+  const expected = p === "/" ? "" : p;
+  check(
+    `${p} has its own canonical, og:url and description`,
+    canon.endsWith(expected || canon.replace(/\/$/, "").slice(-1)) && new URL(canon).pathname.replace(/\/$/, "") === expected && new URL(ogUrl).pathname.replace(/\/$/, "") === expected && desc.length > 50,
+    `${canon} | ${ogUrl}`,
+  );
+}
+const home = await (await fetch(`${BASE}/`)).text();
+const ld = [...home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const types = ld.flatMap((d) => (d["@graph"] ?? [d]).map((n) => n["@type"]));
+check("homepage has SoftwareApplication, Organization and WebSite data", ["SoftwareApplication", "Organization", "WebSite"].every((t) => types.includes(t)));
+const docsHtml = await (await fetch(`${BASE}/docs`)).text();
+check("docs has TechArticle data", docsHtml.includes('"@type":"TechArticle"'));
+const robots = await (await fetch(`${BASE}/robots.txt`)).text();
+check("robots.txt allows pages, blocks boards and API, lists sitemap", /Allow: \//.test(robots) && robots.includes("Disallow: /board/") && robots.includes("Sitemap:"));
+const sitemap = await (await fetch(`${BASE}/sitemap.xml`)).text();
+check("sitemap lists all 7 public pages", (sitemap.match(/<loc>/g) ?? []).length === 7);
+const llms = await fetch(`${BASE}/llms.txt`);
+check("llms.txt is served", llms.status === 200 && (await llms.text()).includes("app.sevenwaves/seven-waves"));
+const boardHead = await fetch(`${BASE}/docs`);
+check("security headers are set", boardHead.headers.get("x-content-type-options") === "nosniff");
+
 const browser = await fetch(MCP, { headers: { Accept: "text/html" }, redirect: "manual" });
 check("browser visit redirects to docs", browser.status === 307);
 

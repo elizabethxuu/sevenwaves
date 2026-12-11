@@ -2,6 +2,16 @@
 
 All notable changes to Seven Waves. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.2 · December 2026
+
+- Search: each page now has its own canonical URL, description and link preview. Before, every page pointed its canonical URL at the homepage.
+- Structured data: SoftwareApplication, Organization and WebSite on the homepage, TechArticle on the docs.
+- The old seven-waves.vercel.app pages redirect to sevenwaves.app. `/api/mcp` still works on both.
+- Fonts are self-hosted, so pages draw sooner. Stable sitemap dates, a PNG app icon and `/llms.txt` for AI search.
+- Darker secondary text and docs links for WCAG AA contrast.
+- Docs: why Seven Waves, capabilities, coming back with a recovery phrase, and the official registry name.
+- Clearer descriptions for `get_ritual`, `reflect` and `wave_check`. No tool names, inputs or behavior changed.
+
 ## 1.4.1 · December 2026
 
 - Registry listing and README now credit Elizabeth Xu.

@@ -38,7 +38,7 @@ On Copacabana at midnight on New Year's Eve, people dressed in white wade into t
 ## Connect
 
 **Server URL:** `https://sevenwaves.app/api/mcp`
-Remote · Streamable HTTP · No sign-in required · Version 1.4 · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
+Remote · Streamable HTTP · No sign-in required · Version 1.4.2 · Official MCP Registry: `app.sevenwaves/seven-waves` · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
 
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=seven-waves&config=eyJ1cmwiOiJodHRwczovL3NldmVud2F2ZXMuYXBwL2FwaS9tY3AifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=seven-waves&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//sevenwaves.app/api/mcp%22%7D)

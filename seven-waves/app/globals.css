@@ -2,14 +2,14 @@
   --ivory: #fbf8f3;
   --sand: #f4ece2;
   --ink: #12232f;
-  --muted: #6f7a82;
+  --muted: #5f6a72;
   --line: rgba(18, 35, 47, 0.09);
   --coral: #f2856d;
   --coral-soft: #f9c4b2;
   --turquoise: #4fc3bd;
   --turq-soft: #bfe8e4;
-  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --serif: var(--font-serif), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans: var(--font-sans), "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
@@ -230,7 +230,7 @@ button { font: inherit; cursor: pointer; }
 .docs pre { margin-top: 8px; padding: 16px 18px; border-radius: 14px; background: #12232f; color: #e9f4f3; overflow-x: auto; }
 .docs pre code { font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: inherit; background: none; padding: 0; }
 .docs code { font: 13.5px ui-monospace, "SF Mono", Menlo, monospace; background: var(--sand); border-radius: 6px; padding: 2px 6px; color: var(--ink); }
-.docs a { color: #2f8f88; text-decoration: underline; }
+.docs a { color: #23766f; text-decoration: underline; }
 .docs a.install-btn { display: inline-flex; align-items: center; padding: 9px 16px; border-radius: 999px; background: #12232f; color: #fff; font: 500 14px var(--sans); text-decoration: none; }
 .docs a.install-btn:hover { background: #1d3442; }
 .docs-endpoint { margin-top: 24px; background: #fff; border: 1px solid var(--line); }

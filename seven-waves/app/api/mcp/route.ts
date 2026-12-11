@@ -205,7 +205,8 @@ const handler = createMcpHandler(
       {
         title: "Read a ritual",
         annotations: { readOnlyHint: true, openWorldHint: false },
-        description: "Read a ritual: its wishes, whether a board exists, and reflection count.",
+        description:
+          "Read a ritual: the seven wishes (the person's goals for the year), whether the vision board is composed, its public link and how many reflections have been logged.",
         inputSchema: z.object({ ritual_id: ritualId }),
         outputSchema: RitualOut,
       },
@@ -224,7 +225,7 @@ const handler = createMcpHandler(
         title: "Reflect on a wave",
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
         description:
-          "Log a moment, win, or note against one of the seven wishes. Each reflection makes that wave more vivid on the living board.",
+          "Log progress on a goal: a moment, win or note against one of the seven wishes. Use it whenever the person mentions something that moves a wish forward. Each reflection makes that wave more vivid on the living vision board.",
         inputSchema: z.object({
           ritual_id: ritualId,
           wave,
@@ -250,7 +251,7 @@ const handler = createMcpHandler(
         title: "Monthly wave check",
         annotations: { readOnlyHint: true, openWorldHint: false },
         description:
-          "A check-in across all seven waves: which wishes are moving, which are quiet, and which are lived. Returns data — summarize it warmly and honestly for the person, naming the quietest wave.",
+          "Monthly goal check-in across all seven waves: which wishes are moving, which are quiet and which are lived. Returns data. Summarize it warmly and honestly for the person, naming the quietest wave.",
         inputSchema: z.object({ ritual_id: ritualId }),
         outputSchema: z.object({ year: z.number(), quietest: z.number().nullable(), waves: z.array(WaveStatusOut) }),
       },

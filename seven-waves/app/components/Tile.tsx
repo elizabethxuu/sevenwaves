@@ -1,5 +1,6 @@
 import paths from "../../lib/wavepaths.json";
 import type { Photo } from "../../lib/store";
+import { displaySrc } from "../../lib/photos";
 
 /** Keep the board light: pull every color toward ivory, dark ones more. */
 function soften(hex: string) {
@@ -42,7 +43,7 @@ export function Tile({
     <div className={photo ? "tile has-photo" : "tile"} style={{ height, background: bg }}>
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="tile-photo" src={photo.src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        <img className="tile-photo" src={displaySrc(photo)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
       )}
       {photo && <div className="tile-wash" style={{ background: bg }} />}
       <svg className="tile-waves" viewBox="0 0 48 48" preserveAspectRatio="none" style={{ transform: `rotate(${tilt}deg) scale(1.4)` }}>

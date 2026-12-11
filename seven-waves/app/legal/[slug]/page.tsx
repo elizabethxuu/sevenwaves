@@ -49,7 +49,7 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
         <p>
           When a board is composed, Seven Waves searches Openverse, a free catalog of openly licensed images, using each
           wave&apos;s short image idea (never your wish text or name), and shows the photo with its creator and license.
-          Those photos load from api.openverse.org. If you give a link to your own photo, it loads from wherever you host
+          Those photos are served from sevenwaves.app. If you give a link to your own photo, it loads from wherever you host
           it. The monthly wave-check calendar file is something you add yourself; Seven Waves never emails you.
         </p>
         <h2>Usage numbers</h2>

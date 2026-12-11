@@ -20,9 +20,20 @@ type OpenverseImage = {
 
 /** Find one openly licensed photo for an image direction. Returns null on any failure. */
 export async function findPhoto(query: string): Promise<Photo | null> {
-  const q = query.replace(/[^\p{L}\p{N}\s'-]/gu, " ").trim().slice(0, 120);
+  const q = query.replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 120);
   if (!q) return null;
-  const url = `${OPENVERSE}/v1/images/?q=${encodeURIComponent(q)}&page_size=8&mature=false&category=photograph&license=by,by-sa,cc0,pdm`;
+  // Mood first: wide photos for the full phrase, then the first three words, then any shape.
+  const short = q.split(" ").slice(0, 3).join(" ");
+  const tries: [string, boolean][] = [[q, true], ...(short !== q ? ([[short, true]] as [string, boolean][]) : []), [short, false]];
+  for (const [term, wide] of tries) {
+    const p = await searchOnce(term, wide);
+    if (p) return p;
+  }
+  return null;
+}
+
+async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
+  const url = `${OPENVERSE}/v1/images/?q=${encodeURIComponent(q)}&page_size=12&mature=false&category=photograph&license=by,by-sa,cc0,pdm${wide ? "&aspect_ratio=wide" : ""}`;
   try {
     const res = await fetch(url, {
       headers: { "User-Agent": "SevenWaves/1.0 (+https://sevenwaves.app)" },
@@ -30,7 +41,11 @@ export async function findPhoto(query: string): Promise<Photo | null> {
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { results?: OpenverseImage[] };
-    const pick = (data.results ?? []).find((r) => (r.width ?? 0) >= 640 && r.thumbnail) ?? data.results?.[0];
+    const results = (data.results ?? []).filter((r) => r.thumbnail);
+    const pick =
+      results.find((r) => (r.width ?? 0) >= 1200 && (r.width ?? 0) >= (r.height ?? 0)) ??
+      results.find((r) => (r.width ?? 0) >= 640) ??
+      results[0];
     if (!pick?.thumbnail) return null;
     const license = `${pick.license.toUpperCase()}${pick.license_version ? ` ${pick.license_version}` : ""}`;
     return {
@@ -55,4 +70,10 @@ export function ownPhoto(url: string, credit?: string): Photo | null {
   } catch {
     return null;
   }
+}
+
+/** Where a photo is shown from: Openverse thumbnails go through /api/photo on this site. */
+export function displaySrc(photo: Photo, site = ""): string {
+  if (photo.own) return photo.src;
+  return `${site}/api/photo?u=${encodeURIComponent(photo.src)}`;
 }

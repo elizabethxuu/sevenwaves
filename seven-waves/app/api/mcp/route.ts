@@ -1,7 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { findPhoto, ownPhoto } from "../../../lib/photos";
+import { displaySrc, findPhoto, ownPhoto } from "../../../lib/photos";
 import { calendarUrl } from "../../../lib/calendar";
 import { BOARD_APP_URI, MCP_APP_MIME, boardAppHtml } from "../../../lib/boardApp";
 import {
@@ -93,7 +93,7 @@ function boardPayload(r: Ritual) {
     waves: (r.board?.waves ?? []).map((w) => {
       const wish = r.wishes.find((x) => x.wave === w.wave)?.text;
       const photo = w.photo
-        ? { src: w.photo.src, credit: w.photo.credit, ...(w.photo.license ? { license: w.photo.license } : {}), ...(w.photo.own ? { own: true } : {}) }
+        ? { src: displaySrc(w.photo, siteUrl()), credit: w.photo.credit, ...(w.photo.license ? { license: w.photo.license } : {}), ...(w.photo.own ? { own: true } : {}) }
         : undefined;
       return {
         wave: w.wave,
@@ -111,11 +111,11 @@ function boardPayload(r: Ritual) {
 const UI_META = { ui: { resourceUri: BOARD_APP_URI }, "ui/resourceUri": BOARD_APP_URI };
 
 /** Find openly licensed photos for waves that don't have one, in parallel. */
-async function addPhotos(waves: BoardWave[]) {
+async function addPhotos(waves: BoardWave[], searches?: Map<number, string>) {
   await Promise.all(
     waves.map(async (w) => {
       if (w.photo) return;
-      const p = await findPhoto(w.imagery || w.headline);
+      const p = await findPhoto(searches?.get(w.wave) || w.imagery || w.headline);
       if (p) w.photo = p;
     }),
   );
@@ -210,7 +210,7 @@ const handler = createMcpHandler(
         title: "Compose the vision board",
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
         description:
-          "Compose the editorial vision board from the seven wishes. You (the model) do the creative direction: for each wave give a short headline, 3 to 5 evocative words, a palette of 2 to 4 hex colors, and one concrete image direction (it is also used to find a real, openly licensed photo). Keep it restrained and editorial, like a magazine spread, not a poster. If the person shares their own photo link for a wave, pass it as photo_url. Returns a shareable link, a monthly check-in calendar link and the board itself, which supporting apps show inline.",
+          "Compose the editorial vision board from the seven wishes. You (the model) do the creative direction: for each wave give a short headline, 3 to 5 evocative words, a palette of 2 to 4 hex colors, one concrete image direction, and a short photo_search of 2 to 4 plain scene words (place plus light, no people or animals) used to find a real, openly licensed mood photo. Keep it restrained and editorial, like a magazine spread, not a poster. If the person shares their own photo link for a wave, pass it as photo_url. Returns a shareable link, a monthly check-in calendar link and the board itself, which supporting apps show inline.",
         _meta: UI_META,
         inputSchema: z.object({
           ritual_id: ritualId,
@@ -223,7 +223,12 @@ const handler = createMcpHandler(
                 headline: z.string().describe("2–6 words."),
                 words: z.array(z.string()).min(1).max(6),
                 palette: z.array(hex).min(1).max(4),
-                imagery: z.string().describe("One concrete image direction, e.g. 'salt light on a white sail'. Also the photo search."),
+                imagery: z.string().describe("One concrete image direction, e.g. 'salt light on a white sail'."),
+                photo_search: z
+                  .string()
+                  .max(60)
+                  .optional()
+                  .describe("2 to 4 plain words to find a beautiful mood photo: a scene plus light, no people, no animals, no abstract words. E.g. 'ocean sunrise mist', 'paint brushes window light', 'coastal road golden hour'. Defaults to imagery."),
                 photo_url: z.string().url().max(500).optional().describe("The person's own https photo link for this wave, if they gave one."),
                 photo_credit: z.string().max(80).optional().describe("Who took the person's photo, if known."),
               }),
@@ -239,15 +244,17 @@ const handler = createMcpHandler(
         outputSchema: BoardOut,
       },
       async ({ ritual_id, title, intention, waves, closing, photos }) => {
+        const searches = new Map<number, string>();
         const r = await requireRitual(ritual_id);
         const firstBoard = !r.board;
         const boardWaves: BoardWave[] = [...waves]
           .sort((a, b) => a.wave - b.wave)
-          .map(({ photo_url, photo_credit, ...w }) => {
+          .map(({ photo_url, photo_credit, photo_search, ...w }) => {
             const own = photo_url ? ownPhoto(photo_url, photo_credit) : null;
+            if (photo_search) searches.set(w.wave, photo_search);
             return own ? { ...w, photo: own } : { ...w };
           });
-        if (photos) await addPhotos(boardWaves);
+        if (photos) await addPhotos(boardWaves, searches);
         r.board = { title, intention, waves: boardWaves, closing, composedAt: new Date().toISOString(), photos };
         await saveRitual(r);
         await ensureKeys(r);
@@ -547,7 +554,7 @@ const handler = createMcpHandler(
             text: boardAppHtml(siteUrl()),
             _meta: {
               ui: {
-                csp: { resourceDomains: [siteUrl(), "https://api.openverse.org"], connectDomains: [] },
+                csp: { resourceDomains: [siteUrl()], connectDomains: [] },
                 prefersBorder: false,
               },
             },

@@ -80,6 +80,10 @@ check("compose_board returns the board as structured data", composed.ok && compo
 check("compose_board returns a calendar link", /\/calendar\.ics$/.test(composed.data?.calendar_url ?? ""));
 const withPhotos = composed.data?.waves?.filter((w) => w.photo?.src && w.photo?.credit).length ?? 0;
 if (process.env.EXPECT_PHOTOS) check("compose_board found a credited photo for each wave", withPhotos === 7, `${withPhotos}/7`);
+if (process.env.EXPECT_PHOTOS)
+  check("photos are served from this site", composed.data.waves.every((w) => !w.photo || w.photo.src.includes("/api/photo?u=")));
+const proxyBad = await fetch(`${BASE}/api/photo?u=${encodeURIComponent("https://example.com/x.jpg")}`);
+check("photo route refuses anything but Openverse thumbnails", proxyBad.status === 400);
 const own = await call("evolve_board", { ritual_id: ritual, revise: { wave: 2, photo_url: "https://example.com/my-beach.jpg" } });
 check("a person's own photo link is used for a wave", own.data?.waves?.find((w) => w.wave === 2)?.photo?.own === true);
 const bad = await call("evolve_board", { ritual_id: ritual, revise: { wave: 3, photo_url: "http://insecure.example.com/x.jpg" } });

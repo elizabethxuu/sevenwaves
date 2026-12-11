@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>Seven waves. Seven wishes.</b><br />
-  A remote MCP server that turns seven New Year's wishes into a living vision board, and keeps them with you all year.
+  A remote MCP server that turns seven New Year's wishes into a living vision board, and keeps them with you all year.<br />
+  Made by <a href="https://github.com/elizabethxuu">Elizabeth Xu</a>.
 </p>
 
 <p align="center">
@@ -128,4 +129,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to help out and [CHANGELOG.md](CHANGELOG.
 
 Seven Waves is an independent project. It is not made, endorsed or sponsored by Anthropic. Claude is a trademark of Anthropic, used here only to describe what Seven Waves works with. Boards and answers are generated with AI for reflection and inspiration, and are not professional advice.
 
-© 2026 Seven Waves · [MIT License](LICENSE)
+© 2026 Elizabeth Xu · [MIT License](LICENSE)

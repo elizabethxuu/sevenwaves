@@ -2,6 +2,10 @@
 
 All notable changes to Seven Waves. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.1 · December 2026
+
+- Registry listing and README now credit Elizabeth Xu.
+
 ## 1.4.0 · December 2026
 
 - Recovery phrases: every ritual gets four words and a number, and the new `find_my_ritual` tool brings it back in any chat. `recovery_phrase` creates one for rituals made before 1.4.

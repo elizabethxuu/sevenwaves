@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.sevenwaves/seven-waves",
   "title": "Seven Waves",
-  "description": "Turn seven New Year's wishes into a living vision board, with check-ins all year.",
-  "version": "1.4.0",
+  "description": "Turn seven New Year's wishes into a living vision board, with check-ins all year. By Elizabeth Xu.",
+  "version": "1.4.1",
   "websiteUrl": "https://sevenwaves.app",
   "repository": {
     "url": "https://github.com/elizabethxuu/sevenwaves",

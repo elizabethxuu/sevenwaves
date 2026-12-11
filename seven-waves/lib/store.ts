@@ -16,6 +16,8 @@ export type Photo = {
   license?: string;
   licenseUrl?: string;
   sourceUrl?: string;
+  /** The full-size file, used when the thumbnail will not load. */
+  original?: string;
   /** True when the person supplied their own photo link. */
   own?: boolean;
 };

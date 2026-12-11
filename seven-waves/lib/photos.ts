@@ -16,6 +16,7 @@ type OpenverseImage = {
   width?: number;
   height?: number;
   thumbnail?: string;
+  url?: string;
 };
 
 /** Find one openly licensed photo for an image direction. Returns null on any failure. */
@@ -33,23 +34,34 @@ export async function findPhoto(query: string): Promise<Photo | null> {
 }
 
 async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
-  const url = `${OPENVERSE}/v1/images/?q=${encodeURIComponent(q)}&page_size=12&mature=false&category=photograph&license=by,by-sa,cc0,pdm${wide ? "&aspect_ratio=wide" : ""}`;
+  const url = `${OPENVERSE}/v1/images/?q=${encodeURIComponent(q)}&page_size=16&mature=false&category=photograph&license=by,by-sa,cc0,pdm${wide ? "&aspect_ratio=wide" : ""}`;
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": "SevenWaves/1.0 (+https://sevenwaves.app)" },
+      headers: { "User-Agent": UA },
       signal: AbortSignal.timeout(3500),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { results?: OpenverseImage[] };
     const results = (data.results ?? []).filter((r) => r.thumbnail);
-    const pick =
-      results.find((r) => (r.width ?? 0) >= 1200 && (r.width ?? 0) >= (r.height ?? 0)) ??
-      results.find((r) => (r.width ?? 0) >= 640) ??
-      results[0];
-    if (!pick?.thumbnail) return null;
+    const big = (r: OpenverseImage) => (r.width ?? 0) >= 1200 && (r.width ?? 0) >= (r.height ?? 0);
+    const ok = (r: OpenverseImage) => (r.width ?? 0) >= 640;
+    const ranked = [...results.filter(big), ...results.filter((r) => !big(r) && ok(r)), ...results.filter((r) => !ok(r))].slice(0, 6);
+    // Only keep a photo that actually loads: Openverse thumbnails sometimes fail, so check
+    // the thumbnail and, failing that, the original file, in parallel.
+    const checks = await Promise.all(
+      ranked.map(async (r) => {
+        if (await loads(r.thumbnail!)) return r.thumbnail!;
+        if (r.url && proxyAllowed(r.url) && (await loads(r.url))) return r.url;
+        return null;
+      }),
+    );
+    const i = checks.findIndex(Boolean);
+    if (i < 0) return null;
+    const pick = ranked[i];
     const license = `${pick.license.toUpperCase()}${pick.license_version ? ` ${pick.license_version}` : ""}`;
     return {
-      src: pick.thumbnail,
+      src: checks[i]!,
+      ...(pick.url && proxyAllowed(pick.url) && pick.url !== checks[i] ? { original: pick.url } : {}),
       credit: pick.creator ? `${pick.creator}` : "Unknown creator",
       creditUrl: pick.creator_url ?? pick.foreign_landing_url ?? undefined,
       license: pick.license === "cc0" ? "CC0" : pick.license === "pdm" ? "Public domain" : `CC ${license}`,
@@ -58,6 +70,32 @@ async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
     };
   } catch {
     return null;
+  }
+}
+
+const UA = "SevenWaves/1.0 (+https://sevenwaves.app)";
+
+/** True when the link answers with an image within a few seconds. */
+async function loads(u: string): Promise<boolean> {
+  try {
+    const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "image/*" }, signal: AbortSignal.timeout(3000) });
+    const good = r.ok && (r.headers.get("content-type") ?? "").startsWith("image/");
+    await r.body?.cancel().catch(() => {});
+    return good;
+  } catch {
+    return false;
+  }
+}
+
+/** Hosts the photo route may fetch from: Openverse thumbnails and the big open photo libraries. */
+export function proxyAllowed(u: string): boolean {
+  if (/^https:\/\/api\.openverse\.org\/v1\/images\/[0-9a-f-]{36}\/thumb\/$/.test(u)) return true;
+  try {
+    const { protocol, hostname } = new URL(u);
+    if (protocol !== "https:") return false;
+    return hostname === "upload.wikimedia.org" || hostname === "live.staticflickr.com" || /^farm\d+\.staticflickr\.com$/.test(hostname);
+  } catch {
+    return false;
   }
 }
 
@@ -75,5 +113,5 @@ export function ownPhoto(url: string, credit?: string): Photo | null {
 /** Where a photo is shown from: Openverse thumbnails go through /api/photo on this site. */
 export function displaySrc(photo: Photo, site = ""): string {
   if (photo.own) return photo.src;
-  return `${site}/api/photo?u=${encodeURIComponent(photo.src)}`;
+  return `${site}/api/photo?u=${encodeURIComponent(photo.src)}${photo.original ? `&o=${encodeURIComponent(photo.original)}` : ""}`;
 }

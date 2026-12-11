@@ -155,16 +155,12 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
     updated: "December 2026",
     body: (
       <>
-        <h2>1.1 · December 2026</h2>
-        <ul>
-          <li>Real photos: each wave gets an openly licensed photo with credit, or your own photo link.</li>
-          <li>Monthly wave checks: add one calendar file and every month brings a reminder that starts your check-in.</li>
-          <li>The board inside the chat: Claude and other apps that support MCP Apps now show your board right in the conversation.</li>
-        </ul>
         <h2>1.0 · December 2026</h2>
         <p>The first public release of Seven Waves.</p>
         <ul>
-          <li>The ritual: start a ritual, cast seven wishes in your own words, and let your AI compose an editorial vision board at its own link.</li>
+          <li>The ritual: start a ritual, cast seven wishes in your own words, and let your AI compose an editorial vision board at its own link, with a real, openly licensed photo for each wave or your own photo.</li>
+          <li>The board inside the chat: Claude and other apps that support MCP Apps show your board right in the conversation.</li>
+          <li>Monthly wave checks: add one calendar file and a reminder that starts your check-in arrives on the 1st of every month.</li>
           <li>All year: log reflections, run a monthly wave check, commit one small next step for a quiet wish, and watch the board evolve.</li>
           <li>Coming back: a recovery phrase and find_my_ritual bring your ritual back in any chat.</li>
           <li>Private by design: board links use a public id, so sharing a board never lets anyone change or delete it. delete_ritual removes everything.</li>

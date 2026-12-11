@@ -45,7 +45,7 @@ async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
     const results = (data.results ?? []).filter((r) => r.thumbnail);
     const big = (r: OpenverseImage) => (r.width ?? 0) >= 1200 && (r.width ?? 0) >= (r.height ?? 0);
     const ok = (r: OpenverseImage) => (r.width ?? 0) >= 640;
-    const ranked = [...results.filter(big), ...results.filter((r) => !big(r) && ok(r)), ...results.filter((r) => !ok(r))].slice(0, 6);
+    const ranked = [...results.filter(big), ...results.filter((r) => !big(r) && ok(r)), ...results.filter((r) => !ok(r))].slice(0, 10);
     // Only keep a photo that actually loads: Openverse thumbnails sometimes fail, so check
     // the thumbnail and, failing that, the original file, in parallel.
     const checks = await Promise.all(
@@ -108,7 +108,8 @@ export function proxyAllowed(u: string): boolean {
       hostname === "upload.wikimedia.org" ||
       hostname === "live.staticflickr.com" ||
       /^farm\d+\.staticflickr\.com$/.test(hostname) ||
-      hostname === "pd.w.org"
+      hostname === "pd.w.org" ||
+      hostname === "images.rawpixel.com"
     );
   } catch {
     return false;

@@ -158,7 +158,7 @@ button { font: inherit; cursor: pointer; }
 @keyframes blink { 50% { opacity: .2; } }
 
 /* ───────── board ───────── */
-.board-hero { padding: 130px 24px 420px; text-align: center; }
+.board-hero { padding: 120px 24px 72px; text-align: center; }
 .board-hero .year { font-family: var(--serif); font-weight: 300; font-size: clamp(110px, 18vw, 230px); line-height: 0.9; letter-spacing: -0.03em; margin: 22px 0 26px; }
 .board-hero .intent { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.3; max-width: 760px; margin: 0 auto; }
 .board-hero .pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
@@ -195,7 +195,7 @@ button { font: inherit; cursor: pointer; }
 .pin-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 12px; color: var(--muted); }
 .quote { padding: 34px 28px; border-radius: 22px; font-family: var(--serif); font-style: italic; font-size: 30px; line-height: 1.15; }
 
-.closing { padding: 90px 24px 380px; text-align: center; margin-top: 60px; }
+.closing { padding: 90px 24px 120px; text-align: center; margin-top: 60px; }
 .closing p { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 4vw, 52px); line-height: 1.1; max-width: 860px; margin: 24px auto 0; }
 
 /* ───────── footer + disclaimer ───────── */
@@ -265,8 +265,42 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 
 /* Photos on board tiles: the palette still washes over them so the board stays cohesive */
 .tile-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tile-wash { position: absolute; inset: 0; opacity: .4; mix-blend-mode: soft-light; pointer-events: none; }
-.tile.has-photo .tile-waves { opacity: .5; }
+.tile-wash { position: absolute; inset: 0; opacity: .16; mix-blend-mode: soft-light; pointer-events: none; }
+.tile.has-photo .tile-waves { opacity: .22; }
 .tile .caption .credit { display: block; margin-top: 6px; font-family: var(--sans); font-style: normal; font-size: 11px; color: var(--muted); }
 .tile .caption .credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .closing .calendar-pill { display: inline-flex; gap: 8px; margin-top: 26px; text-decoration: none; color: var(--ink); }
+
+/* Board page: one card per wave, in order */
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; max-width: 980px; margin: 56px auto 0; }
+.strip .tile { border-radius: 16px; box-shadow: 0 18px 40px -28px rgba(18,35,47,.45); }
+.strip .tile:nth-child(even) { transform: translateY(14px); }
+.tile .num.small { width: 28px; height: 28px; font-size: 14px; top: 8px; left: 8px; }
+.waves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.wave-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 24px 50px -36px rgba(18,35,47,.35); display: flex; flex-direction: column; transition: transform .3s ease, box-shadow .3s ease; }
+.wave-card:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -32px rgba(18,35,47,.4); }
+.wave-card .tile { border-radius: 0; }
+.wave-card.feature, .wave-card.wide { grid-column: span 2; }
+.wave-body .tags { margin-top: 0; }
+.wave-body { padding: 22px 24px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.wave-body .eyebrow { margin: 0; }
+.wave-body h3 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.05; letter-spacing: -0.01em; margin: 0; }
+.wave-card.feature .wave-body h3 { font-size: 42px; }
+.wave-wish { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.35; color: #44535c; margin: 0; }
+.wave-card.feature .wave-wish { font-size: 23px; }
+.wave-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 6px; }
+.wave-foot .dots { display: flex; gap: 6px; }
+.wave-foot .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(18,35,47,.12); }
+.wave-foot .lived { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.wave-foot .bar { width: 72px; height: 4px; border-radius: 4px; background: var(--sand); overflow: hidden; display: inline-block; }
+.wave-foot .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--turquoise), var(--coral)); }
+.wave-credit { font-size: 11px; color: var(--muted); margin: 0; }
+.wave-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 960px) { .waves { grid-template-columns: repeat(2, 1fr); } .wave-card.wide { grid-column: auto; } }
+@media (max-width: 640px) {
+  .waves { grid-template-columns: 1fr; }
+  .wave-card.feature, .wave-card.wide { grid-column: auto; }
+  .strip { grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .strip .tile { height: 64px !important; border-radius: 10px; }
+  .strip .tile .num { display: none; }
+}

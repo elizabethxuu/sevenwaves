@@ -429,7 +429,13 @@ const handler = createMcpHandler(
           await saveRitual(r);
         }
         const states = waveStatus(r).map((s) => `${s.wave}: ${s.state} (${Math.round(s.intensity * 100)}%)`);
-        return structured(`The board has evolved.\n${states.join("\n")}\n\n${boardUrl(r)}`, boardPayload(r));
+        const rw = revise && r.board?.waves.find((x) => x.wave === revise.wave);
+        const photoNote = rw && (revise.imagery || revise.photo_url)
+          ? rw.photo
+            ? `\nWave ${rw.wave} photo: ${rw.photo.own ? "the person's own photo" : `found (${rw.photo.credit})`}.`
+            : `\nWave ${rw.wave} photo: none found for that direction. Try 2 or 3 plainer scene words, or ask for their own photo link.`
+          : "";
+        return structured(`The board has evolved.${photoNote}\n${states.join("\n")}\n\n${boardUrl(r)}`, boardPayload(r));
       },
     );
 

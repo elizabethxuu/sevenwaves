@@ -45,6 +45,13 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           stored, so it can&apos;t be shown again. Board links use a separate public id, so sharing a board never lets
           anyone change or delete it.
         </p>
+        <h2>Photos and calendar reminders</h2>
+        <p>
+          When a board is composed, Seven Waves searches Openverse, a free catalog of openly licensed images, using each
+          wave&apos;s short image idea (never your wish text or name), and shows the photo with its creator and license.
+          Those photos load from api.openverse.org. If you give a link to your own photo, it loads from wherever you host
+          it. The monthly wave-check calendar file is something you add yourself; Seven Waves never emails you.
+        </p>
         <h2>Usage numbers</h2>
         <p>
           Seven Waves counts how many rituals and boards exist in total, and uses Vercel Web Analytics for anonymous page
@@ -151,7 +158,9 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
         <h2>1.0 · December 2026</h2>
         <p>The first public release of Seven Waves.</p>
         <ul>
-          <li>The ritual: start a ritual, cast seven wishes in your own words, and let your AI compose an editorial vision board at its own link.</li>
+          <li>The ritual: start a ritual, cast seven wishes in your own words, and let your AI compose an editorial vision board at its own link, with a real, openly licensed photo for each wave or your own photo.</li>
+          <li>The board inside the chat: Claude and other apps that support MCP Apps show your board right in the conversation.</li>
+          <li>Monthly wave checks: add one calendar file and a reminder that starts your check-in arrives on the 1st of every month.</li>
           <li>All year: log reflections, run a monthly wave check, commit one small next step for a quiet wish, and watch the board evolve.</li>
           <li>Coming back: a recovery phrase and find_my_ritual bring your ritual back in any chat.</li>
           <li>Private by design: board links use a public id, so sharing a board never lets anyone change or delete it. delete_ritual removes everything.</li>

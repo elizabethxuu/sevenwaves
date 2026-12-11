@@ -1,6 +1,9 @@
 import { createMcpHandler } from "mcp-handler";
 import { ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { findPhoto, ownPhoto } from "../../../lib/photos";
+import { calendarUrl } from "../../../lib/calendar";
+import { BOARD_APP_URI, MCP_APP_MIME, boardAppHtml } from "../../../lib/boardApp";
 import {
   boardUrl,
   createRitual,
@@ -17,6 +20,7 @@ import {
   rateLimited,
   VERSION,
   type Ritual,
+  type BoardWave,
 } from "../../../lib/store";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -46,6 +50,77 @@ const WaveStatusOut = z.object({
   state: z.string(),
   openTides: z.array(z.string()),
 });
+const PhotoOut = z.object({ src: z.string(), credit: z.string(), license: z.string().optional(), own: z.boolean().optional() });
+const BoardOut = z.object({
+  composed: z.boolean(),
+  board_url: z.string(),
+  calendar_url: z.string(),
+  preview_image: z.string(),
+  name: z.string(),
+  year: z.number(),
+  place: z.string().optional(),
+  title: z.string().optional(),
+  intention: z.string().optional(),
+  closing: z.string().optional(),
+  waves: z.array(
+    z.object({
+      wave: z.number(),
+      headline: z.string(),
+      words: z.array(z.string()),
+      palette: z.array(z.string()),
+      imagery: z.string(),
+      wish: z.string().optional(),
+      lived: z.number(),
+      photo: PhotoOut.optional(),
+    }),
+  ),
+});
+/** Everything the in-chat board and other apps need to draw a board. */
+function boardPayload(r: Ritual) {
+  const url = boardUrl(r);
+  const status = waveStatus(r);
+  return {
+    composed: Boolean(r.board),
+    board_url: url,
+    calendar_url: calendarUrl(r),
+    preview_image: `${url}/opengraph-image`,
+    name: r.name,
+    year: r.year,
+    ...(r.place ? { place: r.place } : {}),
+    ...(r.board
+      ? { title: r.board.title, intention: r.board.intention, closing: r.board.closing }
+      : {}),
+    waves: (r.board?.waves ?? []).map((w) => {
+      const wish = r.wishes.find((x) => x.wave === w.wave)?.text;
+      const photo = w.photo
+        ? { src: w.photo.src, credit: w.photo.credit, ...(w.photo.license ? { license: w.photo.license } : {}), ...(w.photo.own ? { own: true } : {}) }
+        : undefined;
+      return {
+        wave: w.wave,
+        headline: w.headline,
+        words: w.words,
+        palette: w.palette,
+        imagery: w.imagery,
+        ...(wish ? { wish } : {}),
+        lived: status.find((s) => s.wave === w.wave)?.intensity ?? 0,
+        ...(photo ? { photo } : {}),
+      };
+    }),
+  };
+}
+const UI_META = { ui: { resourceUri: BOARD_APP_URI }, "ui/resourceUri": BOARD_APP_URI };
+
+/** Find openly licensed photos for waves that don't have one, in parallel. */
+async function addPhotos(waves: BoardWave[]) {
+  await Promise.all(
+    waves.map(async (w) => {
+      if (w.photo) return;
+      const p = await findPhoto(w.imagery || w.headline);
+      if (p) w.photo = p;
+    }),
+  );
+}
+
 const RitualOut = z.object({
   ritual_id: z.string(),
   name: z.string(),
@@ -133,9 +208,10 @@ const handler = createMcpHandler(
       "compose_board",
       {
         title: "Compose the vision board",
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
         description:
-          "Compose the editorial vision board from the seven wishes. You (the model) do the creative direction: for each wave give a short headline, 3–5 evocative words, a palette of 2–4 hex colors, and one image direction. Keep it restrained and editorial, like a magazine spread, not a poster. Returns a shareable link.",
+          "Compose the editorial vision board from the seven wishes. You (the model) do the creative direction: for each wave give a short headline, 3 to 5 evocative words, a palette of 2 to 4 hex colors, and one concrete image direction (it is also used to find a real, openly licensed photo). Keep it restrained and editorial, like a magazine spread, not a poster. If the person shares their own photo link for a wave, pass it as photo_url. Returns a shareable link, a monthly check-in calendar link and the board itself, which supporting apps show inline.",
+        _meta: UI_META,
         inputSchema: z.object({
           ritual_id: ritualId,
           title: z.string().describe("Board title, e.g. 'Seven Waves 2027'. Avoid em dashes."),
@@ -147,28 +223,41 @@ const handler = createMcpHandler(
                 headline: z.string().describe("2–6 words."),
                 words: z.array(z.string()).min(1).max(6),
                 palette: z.array(hex).min(1).max(4),
-                imagery: z.string().describe("One concrete image direction, e.g. 'salt light on a white sail'."),
+                imagery: z.string().describe("One concrete image direction, e.g. 'salt light on a white sail'. Also the photo search."),
+                photo_url: z.string().url().max(500).optional().describe("The person's own https photo link for this wave, if they gave one."),
+                photo_credit: z.string().max(80).optional().describe("Who took the person's photo, if known."),
               }),
             )
             .min(1)
             .max(7),
           closing: z.string().describe("A short closing line for the bottom of the board."),
+          photos: z
+            .boolean()
+            .default(true)
+            .describe("Find a real, openly licensed photo for each wave (with credit). Set false for an abstract, palette-only board."),
         }),
+        outputSchema: BoardOut,
       },
-      async ({ ritual_id, title, intention, waves, closing }) => {
+      async ({ ritual_id, title, intention, waves, closing, photos }) => {
         const r = await requireRitual(ritual_id);
         const firstBoard = !r.board;
-        r.board = {
-          title,
-          intention,
-          waves: [...waves].sort((a, b) => a.wave - b.wave),
-          closing,
-          composedAt: new Date().toISOString(),
-        };
+        const boardWaves: BoardWave[] = [...waves]
+          .sort((a, b) => a.wave - b.wave)
+          .map(({ photo_url, photo_credit, ...w }) => {
+            const own = photo_url ? ownPhoto(photo_url, photo_credit) : null;
+            return own ? { ...w, photo: own } : { ...w };
+          });
+        if (photos) await addPhotos(boardWaves);
+        r.board = { title, intention, waves: boardWaves, closing, composedAt: new Date().toISOString(), photos };
         await saveRitual(r);
         await ensureKeys(r);
         if (firstBoard) await bump("boards");
-        return text(`The board is composed.\n${boardUrl(r)}`);
+        const found = boardWaves.filter((w) => w.photo).length;
+        const data = boardPayload(r);
+        return structured(
+          `The board is composed${photos ? ` with ${found} of ${boardWaves.length} photos` : ""}.\nBoard: ${data.board_url}\nMonthly wave checks for their calendar: ${data.calendar_url}\n\nOffer the calendar link so the check-ins come to them every month.`,
+          data,
+        );
       },
     );
 
@@ -178,25 +267,20 @@ const handler = createMcpHandler(
         title: "Share the board",
         annotations: { readOnlyHint: true, openWorldHint: false },
         description:
-          "Get the public link and preview image for a ritual's board, ready to post. The link uses a public share id, so posting it never exposes the private ritual id.",
+          "Get the public link, preview image and a monthly wave-check calendar link for a ritual's board, ready to post. Supporting apps also show the board inline. The link uses a public share id, so posting it never exposes the private ritual id.",
         inputSchema: z.object({ ritual_id: ritualId }),
-        outputSchema: z.object({ composed: z.boolean(), board_url: z.string(), preview_image: z.string() }),
+        outputSchema: BoardOut,
+        _meta: UI_META,
       },
       async ({ ritual_id }) => {
         const r = await requireRitual(ritual_id);
         await ensureKeys(r);
-        const url = boardUrl(r);
-        if (!r.board)
-          return structured("This ritual has no board yet. Call compose_board first.", {
-            composed: false,
-            board_url: url,
-            preview_image: `${url}/opengraph-image`,
-          });
-        return structured(`Board: ${url}\nPreview image: ${url}/opengraph-image\n\nAnyone with the link can view it, but only the ritual_id can change it.`, {
-          composed: true,
-          board_url: url,
-          preview_image: `${url}/opengraph-image`,
-        });
+        const data = boardPayload(r);
+        if (!r.board) return structured("This ritual has no board yet. Call compose_board first.", data);
+        return structured(
+          `Board: ${data.board_url}\nPreview image: ${data.preview_image}\nMonthly wave checks for their calendar: ${data.calendar_url}\n\nAnyone with the board link can view it, but only the ritual_id can change it.`,
+          data,
+        );
       },
     );
 
@@ -310,25 +394,35 @@ const handler = createMcpHandler(
               wave,
               headline: z.string().optional(),
               words: z.array(z.string()).max(6).optional(),
-              imagery: z.string().optional(),
+              imagery: z.string().optional().describe("A new image direction. A new photo is found for it if the board uses photos."),
+              photo_url: z.string().url().max(500).optional().describe("The person's own https photo link for this wave."),
             })
             .optional(),
         }),
+        outputSchema: BoardOut,
+        _meta: UI_META,
       },
       async ({ ritual_id, revise }) => {
         const r = await requireRitual(ritual_id);
-        if (!r.board) return text("Compose the board first with compose_board.");
+        if (!r.board) return structured("Compose the board first with compose_board.", boardPayload(r));
         if (revise) {
           const bw = r.board.waves.find((x) => x.wave === revise.wave);
           if (bw) {
             if (revise.headline) bw.headline = revise.headline;
             if (revise.words) bw.words = revise.words;
             if (revise.imagery) bw.imagery = revise.imagery;
+            if (revise.photo_url) {
+              const own = ownPhoto(revise.photo_url);
+              if (own) bw.photo = own;
+            } else if (revise.imagery && r.board.photos && !bw.photo?.own) {
+              bw.photo = undefined;
+              await addPhotos([bw]);
+            }
           }
           await saveRitual(r);
         }
         const states = waveStatus(r).map((s) => `${s.wave}: ${s.state} (${Math.round(s.intensity * 100)}%)`);
-        return text(`The board has evolved.\n${states.join("\n")}\n\n${boardUrl(r)}`);
+        return structured(`The board has evolved.\n${states.join("\n")}\n\n${boardUrl(r)}`, boardPayload(r));
       },
     );
 
@@ -439,6 +533,29 @@ const handler = createMcpHandler(
 
     // ─────────────────────────── RESOURCES ───────────────────────────
 
+    // The in-chat board (MCP Apps). Hosts that support it render this next to share_board,
+    // compose_board and evolve_board. Scripts, fonts and photo thumbnails come from two origins.
+    server.registerResource(
+      "board-app",
+      BOARD_APP_URI,
+      { title: "Seven Waves board", description: "Interactive vision board shown inline in the chat.", mimeType: MCP_APP_MIME },
+      async () => ({
+        contents: [
+          {
+            uri: BOARD_APP_URI,
+            mimeType: MCP_APP_MIME,
+            text: boardAppHtml(siteUrl()),
+            _meta: {
+              ui: {
+                csp: { resourceDomains: [siteUrl(), "https://api.openverse.org"], connectDomains: [] },
+                prefersBorder: false,
+              },
+            },
+          },
+        ],
+      }),
+    );
+
     server.registerResource(
       "board",
       new ResourceTemplate("board://{ritual_id}", { list: undefined }),
@@ -481,7 +598,7 @@ const handler = createMcpHandler(
       icons: ICONS,
     } as { name: string; version: string },
     instructions:
-      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, evolve_board to refresh the board, and delete_ritual only when the person asks to delete their data. Boards are public to anyone with the link, so never put private details in a wish. The ritual_id is private: never post it, and share the board_url instead. If someone returns without a ritual_id in the conversation, ask for their recovery phrase and call find_my_ritual. Avoid em dashes in titles and headlines.",
+      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, evolve_board to refresh the board, and delete_ritual only when the person asks to delete their data. Boards are public to anyone with the link, so never put private details in a wish. The ritual_id is private: never post it, and share the board_url instead. If someone returns without a ritual_id in the conversation, ask for their recovery phrase and call find_my_ritual. After sharing a board, offer the calendar_url so monthly wave checks land in their calendar. Avoid em dashes in titles and headlines.",
   },
 );
 

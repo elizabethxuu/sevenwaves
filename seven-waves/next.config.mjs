@@ -12,6 +12,21 @@ const nextConfig = {
         ],
       },
       { source: "/board/:id", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      // The in-chat board (MCP App) runs in a sandboxed frame on another origin and loads these.
+      {
+        source: "/vendor/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/fonts/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
     ];
   },
 };

@@ -262,3 +262,11 @@ button { font: inherit; cursor: pointer; }
 /* ───────── extras ───────── */
 .works-with { margin-top: 22px; font-size: 12.5px; letter-spacing: .04em; color: var(--muted); }
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 8px; }
+
+/* Photos on board tiles: the palette still washes over them so the board stays cohesive */
+.tile-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile-wash { position: absolute; inset: 0; opacity: .4; mix-blend-mode: soft-light; pointer-events: none; }
+.tile.has-photo .tile-waves { opacity: .5; }
+.tile .caption .credit { display: block; margin-top: 6px; font-family: var(--sans); font-style: normal; font-size: 11px; color: var(--muted); }
+.tile .caption .credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.closing .calendar-pill { display: inline-flex; gap: 8px; margin-top: 26px; text-decoration: none; color: var(--ink); }

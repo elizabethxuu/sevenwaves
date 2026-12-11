@@ -9,12 +9,24 @@ export type Wish = {
   castAt: string;
 };
 
+export type Photo = {
+  src: string;
+  credit: string;
+  creditUrl?: string;
+  license?: string;
+  licenseUrl?: string;
+  sourceUrl?: string;
+  /** True when the person supplied their own photo link. */
+  own?: boolean;
+};
+
 export type BoardWave = {
   wave: number;
   headline: string;
   words: string[];
   palette: string[]; // hex colors
   imagery: string; // a short image direction, e.g. "salt light on a white linen sail"
+  photo?: Photo;
 };
 
 export type Board = {
@@ -23,6 +35,8 @@ export type Board = {
   waves: BoardWave[];
   closing: string;
   composedAt: string;
+  /** Whether openly licensed photos were found for each wave. */
+  photos?: boolean;
 };
 
 export type Reflection = {

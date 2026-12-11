@@ -78,6 +78,9 @@ Every tool ships MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotent
 - **Input limits:** wishes up to 280 characters, reflections up to 1,000, names up to 60.
 - **Status:** [`/api/health`](https://sevenwaves.app/api/health) reports version, transport and storage health as JSON.
 - **Storage:** Upstash Redis, served over HTTPS from Vercel.
+- **The board in the chat:** in Claude and other apps that support MCP Apps, the board appears right in the conversation.
+- **Real photos:** each wave gets an openly licensed photo with credit (via Openverse), or your own photo link.
+- **Monthly wave checks:** every board comes with a calendar file, so a check-in reminder arrives on the 1st of each month.
 - **Coming back:** every ritual gets a recovery phrase (four words and a number). In a new chat, say *"Find my Seven Waves, my phrase is …"*.
 - **Private by design:** board links use a public share id, so a shared board can't be edited or deleted. Changes need the private `ritual_id`.
 - **Structured results:** key tools return `structuredContent` with an `outputSchema`.

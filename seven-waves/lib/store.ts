@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
-import { nanoid } from "nanoid";
+import { nanoid, customAlphabet } from "nanoid";
+import { createHash, randomInt } from "node:crypto";
 
 export type Wish = {
   wave: number; // 1..7
@@ -48,6 +49,12 @@ export type Ritual = {
   board?: Board;
   reflections: Reflection[];
   tides: Tide[];
+  /** Public id used in board links. The ritual id itself stays private. */
+  shareId?: string;
+  /** SHA-256 of the recovery phrase. The phrase itself is never stored. */
+  phraseHash?: string;
+  /** Rituals created from 1.4 on never render by their private id. */
+  privateId?: boolean;
 };
 
 // --- storage: Upstash Redis in production, in-memory for local dev ---------
@@ -60,6 +67,48 @@ const g = globalThis as unknown as { __sevenWaves?: Map<string, Ritual> };
 const memory = (g.__sevenWaves ??= new Map<string, Ritual>());
 
 const key = (id: string) => `seven-waves:ritual:${id}`;
+const shareKey = (shareId: string) => `seven-waves:share:${shareId}`;
+const phraseKey = (hash: string) => `seven-waves:phrase:${hash}`;
+
+// In-memory indexes for local dev
+const gi = globalThis as unknown as { __swIndex?: Map<string, string> };
+const index = (gi.__swIndex ??= new Map<string, string>());
+
+async function setIndex(k: string, id: string) {
+  if (redis) await redis.set(k, id);
+  else index.set(k, id);
+}
+async function getIndex(k: string): Promise<string | null> {
+  if (redis) return (await redis.get<string>(k)) ?? null;
+  return index.get(k) ?? null;
+}
+async function delIndex(k: string) {
+  if (redis) await redis.del(k);
+  else index.delete(k);
+}
+
+// --- recovery phrases ------------------------------------------------------
+
+const WORDS = (
+  "amber anchor aqua azure bay beacon bloom breeze brine cape cedar citrus clay cliff cloud coast coral cove " +
+  "crest current dawn delta dune dusk ember fern ferry fig foam gale glass gull harbor haze heron honey isle " +
+  "ivory jade kelp lagoon lantern lark lemon lilac linen lotus lumen marble marina meadow mint mist moon moss " +
+  "nectar opal orchid palm pearl pebble petal pier pine plum poppy prism quartz quay rain reef ripple river " +
+  "rose saffron sage sail salt sand shell shore silk sky slate spray spruce star stone storm sun surf swell " +
+  "teal thyme tide tulip twilight velvet vine violet wave willow wind wren"
+).split(" ");
+
+export function newRecoveryPhrase(): string {
+  const w = Array.from({ length: 4 }, () => WORDS[randomInt(WORDS.length)]);
+  return `${w.join("-")}-${randomInt(10, 100)}`;
+}
+
+export function hashPhrase(phrase: string): string {
+  const norm = phrase.toLowerCase().trim().split(/[^a-z0-9]+/).filter(Boolean).join("-");
+  return createHash("sha256").update(`seven-waves:${norm}`).digest("hex");
+}
+
+const shareAlphabet = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 14);
 
 export async function getRitual(id: string): Promise<Ritual | null> {
   if (redis) return (await redis.get<Ritual>(key(id))) ?? null;
@@ -73,8 +122,12 @@ export async function saveRitual(r: Ritual): Promise<Ritual> {
 }
 
 export async function createRitual(input: { name: string; year: number; place?: string }) {
+  const phrase = newRecoveryPhrase();
   const ritual: Ritual = {
-    id: nanoid(12),
+    id: nanoid(21),
+    shareId: shareAlphabet(),
+    phraseHash: hashPhrase(phrase),
+    privateId: true,
     name: input.name,
     year: input.year,
     place: input.place,
@@ -83,17 +136,77 @@ export async function createRitual(input: { name: string; year: number; place?: 
     reflections: [],
     tides: [],
   };
-  return saveRitual(ritual);
+  await saveRitual(ritual);
+  await setIndex(shareKey(ritual.shareId!), ritual.id);
+  await setIndex(phraseKey(ritual.phraseHash!), ritual.id);
+  await bump("rituals");
+  return { ritual, phrase };
 }
 
-export async function deleteRitual(id: string): Promise<boolean> {
-  if (redis) return (await redis.del(key(id))) > 0;
-  return memory.delete(id);
+/** Give a ritual from before 1.4 a share id. Returns a new recovery phrase only if one was just created. */
+export async function ensureKeys(r: Ritual, opts: { phrase?: boolean } = {}): Promise<string | null> {
+  let phrase: string | null = null;
+  let changed = false;
+  if (!r.shareId) {
+    r.shareId = shareAlphabet();
+    await setIndex(shareKey(r.shareId), r.id);
+    changed = true;
+  }
+  if (opts.phrase && !r.phraseHash) {
+    phrase = newRecoveryPhrase();
+    r.phraseHash = hashPhrase(phrase);
+    await setIndex(phraseKey(r.phraseHash), r.id);
+    changed = true;
+  }
+  if (changed) await saveRitual(r);
+  return phrase;
+}
+
+export async function findByPhrase(phrase: string): Promise<Ritual | null> {
+  const id = await getIndex(phraseKey(hashPhrase(phrase)));
+  return id ? getRitual(id) : null;
+}
+
+/** Public lookup for board pages, previews and Ask. Never resolves a 1.4+ ritual by its private id. */
+export async function getPublicRitual(param: string): Promise<Ritual | null> {
+  const id = await getIndex(shareKey(param));
+  if (id) return getRitual(id);
+  const legacy = await getRitual(param);
+  return legacy && !legacy.privateId ? legacy : null;
+}
+
+// --- usage counters (aggregate only, no personal data) ---------------------
+
+const statKey = (k: string) => `seven-waves:stats:${k}`;
+const stats = new Map<string, number>();
+
+export async function bump(k: "rituals" | "boards" | "deleted") {
+  try {
+    if (redis) await redis.incr(statKey(k));
+    else stats.set(k, (stats.get(k) ?? 0) + 1);
+  } catch {}
+}
+
+export async function getStats() {
+  const keys = ["rituals", "boards", "deleted"] as const;
+  if (redis) {
+    const vals = await redis.mget<(number | null)[]>(...keys.map(statKey));
+    return Object.fromEntries(keys.map((k, i) => [k, Number(vals[i] ?? 0)]));
+  }
+  return Object.fromEntries(keys.map((k) => [k, stats.get(k) ?? 0]));
+}
+
+export async function deleteRitual(r: Ritual): Promise<boolean> {
+  if (r.shareId) await delIndex(shareKey(r.shareId));
+  if (r.phraseHash) await delIndex(phraseKey(r.phraseHash));
+  await bump("deleted");
+  if (redis) return (await redis.del(key(r.id))) > 0;
+  return memory.delete(r.id);
 }
 
 export async function requireRitual(id: string): Promise<Ritual> {
   const r = await getRitual(id);
-  if (!r) throw new Error(`No ritual found with id "${id}". Start one with start_ritual.`);
+  if (!r) throw new Error(`No ritual found with id "${id}". If the person has a recovery phrase, call find_my_ritual. Otherwise start one with start_ritual.`);
   return r;
 }
 
@@ -138,11 +251,12 @@ export function siteUrl(): string {
   return "http://localhost:3000";
 }
 
-export const boardUrl = (id: string) => `${siteUrl()}/board/${id}`;
+/** Public board link. Uses the share id, never the private ritual id. */
+export const boardUrl = (r: Ritual) => `${siteUrl()}/board/${r.shareId ?? r.id}`;
 
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
 
-export const VERSION = "1.3.0";
+export const VERSION = "1.4.0";
 
 /** Fixed-window rate limit per client IP (120 requests a minute). Skipped when Redis isn't configured. */
 export async function rateLimited(req: Request, limit = 120): Promise<boolean> {

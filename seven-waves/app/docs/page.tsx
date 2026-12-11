@@ -11,6 +11,8 @@ const TOOLS: [string, string, string][] = [
   ["cast_wish", "Record the wish for one of the seven waves, in the person's own words.", "ritual_id, wave, wish, feeling?"],
   ["compose_board", "Art-direct the board: a headline, words, palette and image idea for each wave.", "ritual_id, title, intention, waves[], closing"],
   ["share_board", "Return the public board link and its preview image. Read-only.", "ritual_id"],
+  ["find_my_ritual", "Bring a ritual back in a new chat with its recovery phrase. Read-only.", "recovery_phrase"],
+  ["recovery_phrase", "Create a recovery phrase for a ritual made before phrases existed.", "ritual_id"],
   ["get_ritual", "Read a ritual back: wishes, board status and reflection count. Read-only.", "ritual_id"],
   ["reflect", "Log a moment against a wish. Each reflection makes that wave more vivid.", "ritual_id, wave, note, date?"],
   ["wave_check", "A monthly check-in across all seven waves: moving, quiet or lived. Read-only.", "ritual_id"],
@@ -90,6 +92,7 @@ export default function Docs() {
         <li>&ldquo;Log a reflection on wave three: I booked the surf trip.&rdquo;</li>
         <li>&ldquo;Do my monthly wave check.&rdquo;</li>
         <li>&ldquo;Which wish have I been neglecting? Give me one small step.&rdquo;</li>
+        <li>&ldquo;Find my Seven Waves. My phrase is coral-tide-linen-moon-42.&rdquo;</li>
         <li>&ldquo;Delete my Seven Waves.&rdquo;</li>
       </ul>
 

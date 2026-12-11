@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getRitual, intensity, ROMAN } from "../../../lib/store";
+import { getPublicRitual, intensity, ROMAN } from "../../../lib/store";
 import { Tile } from "../../components/Tile";
 import { Pendant } from "../../components/Logo";
 import { AskBox } from "../../components/AskBox";
@@ -14,7 +14,7 @@ const clean = (s: string) => s.replace(/\s*[—–]\s*/g, " ").replace(/\s+/g, "
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const r = await getRitual(id);
+  const r = await getPublicRitual(id);
   if (!r?.board) return { title: "Seven Waves" };
   return { title: `Seven Waves ${r.year}`, description: clean(r.board.intention) };
 }
@@ -23,7 +23,7 @@ const HEIGHTS = [340, 260, 420, 300, 380, 280, 360];
 
 export default async function BoardPage({ params }: Props) {
   const { id } = await params;
-  const r = await getRitual(id);
+  const r = await getPublicRitual(id);
   if (!r || !r.board) notFound();
   const b = r.board;
   const allWords = b.waves.flatMap((w) => w.words);
@@ -125,7 +125,7 @@ export default async function BoardPage({ params }: Props) {
           </h2>
           <AskBox
             mode="board"
-            ritualId={r.id}
+            boardId={id}
             placeholder="Which wish needs me most?"
             suggestions={["Which wave is quietest?", "What's most lived so far?", "Tell me about the trip"]}
           />

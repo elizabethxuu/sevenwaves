@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getRitual } from "../../../lib/store";
+import { getPublicRitual } from "../../../lib/store";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -8,7 +8,7 @@ const clean = (s: string) => s.replace(/\s*[—–]\s*/g, " ").replace(/\s+/g, "
 
 export default async function OgImage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = await getRitual(id);
+  const r = await getPublicRitual(id);
   const b = r?.board;
   const waves = b?.waves ?? [];
 

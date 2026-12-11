@@ -1,4 +1,4 @@
-import { getRitual, waveStatus, ROMAN, type Ritual } from "../../../lib/store";
+import { getPublicRitual, waveStatus, ROMAN, type Ritual } from "../../../lib/store";
 
 export const maxDuration = 30;
 
@@ -42,9 +42,9 @@ function localAnswer(r: Ritual, question: string): string {
 }
 
 export async function POST(req: Request) {
-  const { ritual_id, question } = (await req.json().catch(() => ({}))) as { ritual_id?: string; question?: string };
-  if (!ritual_id || !question) return Response.json({ answer: "Ask a question about this board." }, { status: 400 });
-  const r = await getRitual(ritual_id);
+  const { board_id, question } = (await req.json().catch(() => ({}))) as { board_id?: string; question?: string };
+  if (!board_id || !question) return Response.json({ answer: "Ask a question about this board." }, { status: 400 });
+  const r = await getPublicRitual(board_id);
   if (!r) return Response.json({ answer: "This board doesn't exist." }, { status: 404 });
 
   const key = process.env.ANTHROPIC_API_KEY;

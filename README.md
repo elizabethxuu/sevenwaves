@@ -37,7 +37,7 @@ On Copacabana at midnight on New Year's Eve, people dressed in white wade into t
 ## Connect
 
 **Server URL:** `https://sevenwaves.app/api/mcp`
-Remote · Streamable HTTP · No sign-in required · Version 1.3 · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
+Remote · Streamable HTTP · No sign-in required · Version 1.4 · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
 
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=seven-waves&config=eyJ1cmwiOiJodHRwczovL3NldmVud2F2ZXMuYXBwL2FwaS9tY3AifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=seven-waves&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//sevenwaves.app/api/mcp%22%7D)
@@ -56,10 +56,12 @@ Then say: *"Let's do Seven Waves for 2027. I'm in Rio."*
 
 | Tool | What it does | Read-only |
 | --- | --- | --- |
-| `start_ritual` | Begin a ritual for a year; returns a `ritual_id` | No |
+| `start_ritual` | Begin a ritual for a year; returns a private `ritual_id` and a recovery phrase | No |
+| `find_my_ritual` | Bring a ritual back in any chat from its recovery phrase | Yes |
+| `recovery_phrase` | Create a recovery phrase for a ritual made before 1.4 | No |
 | `cast_wish` | Record the wish for wave 1 to 7, in the person's words | No |
 | `compose_board` | Art-direct the board: headline, words, palette and image idea per wave | No |
-| `share_board` | Return the public board link and preview image | Yes |
+| `share_board` | Return the public board link and preview image (never the private id) | Yes |
 | `get_ritual` | Read a ritual back | Yes |
 | `reflect` | Log a moment against a wish; that wave grows more vivid | No |
 | `wave_check` | Monthly status across all seven waves (moving, quiet, lived) | Yes |
@@ -75,6 +77,10 @@ Every tool ships MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotent
 - **Input limits:** wishes up to 280 characters, reflections up to 1,000, names up to 60.
 - **Status:** [`/api/health`](https://sevenwaves.app/api/health) reports version, transport and storage health as JSON.
 - **Storage:** Upstash Redis, served over HTTPS from Vercel.
+- **Coming back:** every ritual gets a recovery phrase (four words and a number). In a new chat, say *"Find my Seven Waves, my phrase is …"*.
+- **Private by design:** board links use a public share id, so a shared board can't be edited or deleted. Changes need the private `ritual_id`.
+- **Structured results:** key tools return `structuredContent` with an `outputSchema`.
+- **Monitoring:** anonymous totals in `/api/health`, Vercel Web Analytics without cookies, and an hourly uptime check.
 - **Tests:** an end-to-end suite runs every tool, the prompt, the resources and the delete flow on each change (`npm test`).
 
 **Prompt:** `seven_waves_ritual` runs the guided New Year's ritual end to end.

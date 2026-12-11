@@ -24,7 +24,7 @@ async function rpc(method, params) {
 const call = async (name, args) => {
   const r = await rpc("tools/call", { name, arguments: args });
   const t = r.result?.content?.[0]?.text ?? r.error?.message ?? "";
-  return { ok: !r.error && !r.result?.isError, text: t };
+  return { ok: !r.error && !r.result?.isError, text: t, data: r.result?.structuredContent };
 };
 
 const init = await rpc("initialize", {
@@ -35,7 +35,14 @@ const init = await rpc("initialize", {
 check("initialize", init.result?.serverInfo?.name === "seven-waves");
 
 const tools = (await rpc("tools/list", {})).result?.tools ?? [];
-check("tools/list returns 10 tools", tools.length === 10, `got ${tools.length}`);
+check("tools/list returns 12 tools", tools.length === 12, `got ${tools.length}`);
+check(
+  "key tools declare an outputSchema",
+  ["start_ritual", "find_my_ritual", "share_board", "get_ritual", "wave_check"].every(
+    (n) => tools.find((t) => t.name === n)?.outputSchema,
+  ),
+);
+check("tools carry an icon", tools.some((t) => t.icons?.length));
 check("every tool has annotations", tools.every((t) => t.annotations));
 const del = tools.find((t) => t.name === "delete_ritual");
 check("delete_ritual is marked destructive", del?.annotations?.destructiveHint === true);
@@ -47,8 +54,13 @@ const templates = (await rpc("resources/templates/list", {})).result?.resourceTe
 check("2 resource templates", templates.length === 2, `got ${templates.length}`);
 
 const start = await call("start_ritual", { name: "Test", year: 2027, place: "Rio" });
-const ritual = start.text.match(/ritual_id: (\S+)/)?.[1];
-check("start_ritual returns an id", Boolean(ritual));
+const ritual = start.data?.ritual_id;
+const phrase = start.data?.recovery_phrase;
+const boardLink = start.data?.board_url;
+check("start_ritual returns structured id, phrase and board link", Boolean(ritual && phrase && boardLink));
+check("recovery phrase is four words and a number", /^([a-z]+-){4}\d{2}$/.test(phrase ?? ""), phrase);
+check("board link does not contain the private id", boardLink && !boardLink.includes(ritual));
+const boardPath = boardLink ? new URL(boardLink).pathname : "";
 
 for (let w = 1; w <= 7; w++) {
   const r = await call("cast_wish", { ritual_id: ritual, wave: w, wish: `Wish number ${w}` });
@@ -67,24 +79,42 @@ check(
   "compose_board",
   (await call("compose_board", { ritual_id: ritual, title: "Test 2027", intention: "A test year.", waves, closing: "Onward." })).ok,
 );
-check("share_board", (await call("share_board", { ritual_id: ritual })).ok);
+const share = await call("share_board", { ritual_id: ritual });
+check("share_board returns the public link", share.ok && share.data?.board_url === boardLink);
 check("reflect", (await call("reflect", { ritual_id: ritual, wave: 3, note: "Booked the trip." })).ok);
 check("wave_check", (await call("wave_check", { ritual_id: ritual })).ok);
 check("next_tide", (await call("next_tide", { ritual_id: ritual })).ok);
 check("evolve_board", (await call("evolve_board", { ritual_id: ritual })).ok);
-check("get_ritual", (await call("get_ritual", { ritual_id: ritual })).ok);
+const got = await call("get_ritual", { ritual_id: ritual });
+check("get_ritual returns structured data", got.ok && got.data?.wishes?.length === 7);
+const found = await call("find_my_ritual", { recovery_phrase: phrase?.toUpperCase().replace(/-/g, " ") });
+check("find_my_ritual finds it from the phrase", found.data?.found === true && found.data?.ritual?.ritual_id === ritual);
+const wrong = await call("find_my_ritual", { recovery_phrase: "wrong-words-here-now-11" });
+check("find_my_ritual rejects a wrong phrase", wrong.data?.found === false);
+const again = await call("recovery_phrase", { ritual_id: ritual });
+check("recovery phrase can't be shown twice", again.data?.created === false);
 
 const res = await rpc("resources/read", { uri: `wishes://${ritual}` });
 check("wishes resource", res.result?.contents?.[0]?.text?.includes("Wish number 1"));
 
-check("board page loads", (await fetch(`${BASE}/board/${ritual}`)).status === 200);
+check("board page loads from the public link", (await fetch(`${BASE}${boardPath}`)).status === 200);
+check("private id does not open the board", (await fetch(`${BASE}/board/${ritual}`)).status === 404);
+const html = await (await fetch(`${BASE}${boardPath}`)).text();
+check("board page never contains the private id", !html.includes(ritual));
+const ask = await fetch(`${BASE}/api/ask`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ board_id: boardPath.split("/").pop(), question: "Which wave is quietest?" }),
+});
+check("Ask works with the public board id", ask.status === 200);
 check("delete needs confirmation", !(await call("delete_ritual", { ritual_id: ritual, confirm: "yes" })).ok);
 check("delete_ritual", (await call("delete_ritual", { ritual_id: ritual, confirm: "delete" })).ok);
 check("ritual is gone after delete", !(await call("get_ritual", { ritual_id: ritual })).ok);
-check("board page is gone after delete", (await fetch(`${BASE}/board/${ritual}`)).status === 404);
+check("board page is gone after delete", (await fetch(`${BASE}${boardPath}`)).status === 404);
+check("phrase no longer finds it after delete", (await call("find_my_ritual", { recovery_phrase: phrase })).data?.found === false);
 
 const health = await (await fetch(`${BASE}/api/health`)).json();
-check("health is ok", health.status === "ok" && health.tools === 10);
+check("health is ok", health.status === "ok" && health.tools === 12 && health.usage?.rituals >= 1);
 
 const browser = await fetch(MCP, { headers: { Accept: "text/html" }, redirect: "manual" });
 check("browser visit redirects to docs", browser.status === 307);

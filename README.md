@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="https://github.com/elizabethxuu/sevenwaves/actions/workflows/ci.yml"><img src="https://github.com/elizabethxuu/sevenwaves/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/elizabethxuu/sevenwaves/releases"><img src="https://img.shields.io/github/v/release/elizabethxuu/sevenwaves?color=2f8f88" alt="Release" /></a>
   <a href="https://sevenwaves.app/api/health"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-2f8f88" alt="MCP: Streamable HTTP" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f5ae97" alt="MIT License" /></a>
 </p>

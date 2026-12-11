@@ -28,95 +28,69 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const HEIGHTS = [340, 260, 420, 300, 380, 280, 360];
-
 export default async function BoardPage({ params }: Props) {
   const { id } = await params;
   const r = await getPublicRitual(id);
   if (!r || !r.board) notFound();
   const b = r.board;
-  const allWords = b.waves.flatMap((w) => w.words);
 
-  const pins: React.ReactNode[] = [];
-  b.waves.forEach((w, i) => {
-    const level = intensity(r, w.wave);
-    const wish = r.wishes.find((x) => x.wave === w.wave);
-    pins.push(
-      <div className="pin bare" key={`t${w.wave}`}>
-        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={HEIGHTS[i % HEIGHTS.length]} photo={w.photo}>
-          <span className="num">{ROMAN[w.wave]}</span>
-          <span className="ai">{w.photo ? "✦ Photo" : "✦ AI"}</span>
-          <p className="caption">
-            {clean(w.imagery)}
-            {w.photo && (
-              <span className="credit">
-                Photo:{" "}
-                {w.photo.creditUrl ? (
-                  <a href={w.photo.creditUrl} target="_blank" rel="noopener noreferrer nofollow">
-                    {w.photo.credit}
-                  </a>
-                ) : (
-                  w.photo.credit
-                )}
-                {w.photo.license && (
-                  <>
-                    {" · "}
-                    {w.photo.licenseUrl ? (
-                      <a href={w.photo.licenseUrl} target="_blank" rel="noopener noreferrer nofollow">
-                        {w.photo.license}
-                      </a>
-                    ) : (
-                      w.photo.license
-                    )}
-                  </>
-                )}
-              </span>
+  const credit = (w: (typeof b.waves)[number]) =>
+    w.photo ? (
+      <p className="wave-credit">
+        Photo:{" "}
+        {w.photo.creditUrl ? (
+          <a href={w.photo.creditUrl} target="_blank" rel="noopener noreferrer nofollow">{w.photo.credit}</a>
+        ) : (
+          w.photo.credit
+        )}
+        {w.photo.license && (
+          <>
+            {" · "}
+            {w.photo.licenseUrl ? (
+              <a href={w.photo.licenseUrl} target="_blank" rel="noopener noreferrer nofollow">{w.photo.license}</a>
+            ) : (
+              w.photo.license
             )}
-          </p>
-        </Tile>
-      </div>,
+          </>
+        )}
+      </p>
+    ) : (
+      <p className="wave-credit">Painted from its palette</p>
     );
-    pins.push(
-      <article className="pin" key={`b${w.wave}`} style={{ opacity: 0.7 + level * 0.3 }}>
-        <div className="pin-body">
+
+  const cards = b.waves.map((w, i) => {
+    const level = intensity(r, w.wave);
+    const pct = Math.round(level * 100);
+    const wish = r.wishes.find((x) => x.wave === w.wave);
+    return (
+      <article className={i === 0 ? "wave-card feature" : i === b.waves.length - 1 && b.waves.length % 3 === 1 ? "wave-card wide" : "wave-card"} key={w.wave} data-reveal="fade" style={{ ["--delay" as string]: `${120 + i * 70}ms` }}>
+        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={i === 0 ? 320 : 230} photo={w.photo}>
+          <span className="num">{ROMAN[w.wave]}</span>
+        </Tile>
+        <div className="wave-body">
           <p className="eyebrow">Wave {ROMAN[w.wave]}</p>
           <h3>{clean(w.headline)}</h3>
-          {wish && <p className="wish">&ldquo;{clean(wish.text)}&rdquo;</p>}
+          {wish && <p className="wave-wish">&ldquo;{clean(wish.text)}&rdquo;</p>}
           <div className="tags">
             {w.words.map((word) => (
               <span className="tag" key={word}>{word}</span>
             ))}
           </div>
-          <div className="meter">
-            <span>Lived</span>
-            <span className="bar"><i style={{ width: `${Math.round(level * 100)}%` }} /></span>
-            <span>{Math.round(level * 100)}%</span>
+          <div className="wave-foot">
+            <span className="dots" aria-label="Palette">
+              {w.palette.map((c) => (
+                <i key={c} style={{ background: c }} title={c.toUpperCase()} />
+              ))}
+            </span>
+            <span className="lived" aria-label={`Lived ${pct}%`}>
+              <span className="bar"><i style={{ width: `${pct}%` }} /></span>
+              {pct}% lived
+            </span>
           </div>
+          {credit(w)}
         </div>
-      </article>,
+      </article>
     );
-    if (i % 2 === 0) {
-      pins.push(
-        <div className="pin" key={`p${w.wave}`}>
-          <div className="swatches">
-            {w.palette.map((c) => (
-              <div key={c} style={{ background: c }}>{c.toUpperCase()}</div>
-            ))}
-          </div>
-          <div className="pin-foot">
-            <span>Palette · Wave {ROMAN[w.wave]}</span>
-            <span>✦</span>
-          </div>
-        </div>,
-      );
-    }
-    if (i === 2) {
-      pins.push(
-        <div className="pin bare" key="words">
-          <div className="quote aurora">{allWords.slice(0, 12).join(" · ")}</div>
-        </div>,
-      );
-    }
   });
 
   return (
@@ -139,6 +113,13 @@ export default async function BoardPage({ params }: Props) {
           {r.place && <span className="pill">{r.place}</span>}
           <span className="pill">{b.waves.length} wishes</span>
         </div>
+        <div className="strip" data-reveal="fade" style={{ ["--delay" as string]: "1900ms" }} aria-hidden="true">
+          {b.waves.map((w) => (
+            <Tile key={w.wave} palette={w.palette} seed={w.wave * 3 + 1} height={120} photo={w.photo}>
+              <span className="num small">{ROMAN[w.wave]}</span>
+            </Tile>
+          ))}
+        </div>
       </section>
 
       <div className="wrap">
@@ -149,7 +130,7 @@ export default async function BoardPage({ params }: Props) {
             <span><i style={{ background: "var(--coral)" }} />Lived</span>
           </div>
         </div>
-        <div className="masonry" data-reveal="fade" style={{ ["--delay" as string]: "200ms" }}>{pins}</div>
+        <div className="waves">{cards}</div>
       </div>
 
       <section className="wrap" style={{ paddingTop: 80 }}>

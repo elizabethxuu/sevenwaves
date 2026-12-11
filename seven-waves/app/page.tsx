@@ -3,7 +3,75 @@ import { Tile } from "./components/Tile";
 import { AskBox } from "./components/AskBox";
 import { Words } from "./components/Reveal";
 import { Tide } from "./components/Tide";
-import { siteUrl } from "../lib/store";
+import { siteUrl, VERSION } from "../lib/store";
+import type { Metadata } from "next";
+import { JsonLd } from "./components/JsonLd";
+
+const TITLE = "Seven Waves · AI vision board MCP server";
+const DESCRIPTION =
+  "Seven Waves is a free AI vision board MCP server. Turn seven New Year's wishes into a living vision board, then track your goals all year with reflections and monthly check-ins.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/" },
+  twitter: { title: TITLE, description: DESCRIPTION },
+};
+
+function structuredData() {
+  const base = siteUrl();
+  const org = {
+    "@type": "Organization",
+    "@id": `${base}/#organization`,
+    name: "Seven Waves",
+    url: base,
+    logo: `${base}/icon-512.png`,
+    email: "hello@sevenwaves.app",
+    founder: { "@type": "Person", name: "Elizabeth Xu", url: "https://github.com/elizabethxuu" },
+    sameAs: ["https://github.com/elizabethxuu/sevenwaves"],
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      org,
+      {
+        "@type": "WebSite",
+        "@id": `${base}/#website`,
+        name: "Seven Waves",
+        url: base,
+        publisher: { "@id": `${base}/#organization` },
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${base}/#app`,
+        name: "Seven Waves",
+        alternateName: "Seven Waves MCP server",
+        description: DESCRIPTION,
+        url: base,
+        image: `${base}/opengraph-image`,
+        applicationCategory: "LifestyleApplication",
+        applicationSubCategory: "MCP server",
+        operatingSystem: "Any (remote MCP server over Streamable HTTP)",
+        softwareVersion: VERSION,
+        isAccessibleForFree: true,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        featureList: [
+          "Seven wishes turned into an AI art-directed vision board",
+          "Reflections logged against each wish all year",
+          "Monthly wave check-ins and one small next step for quiet goals",
+          "Recovery phrase to find your ritual again in any chat",
+          "Works with Claude, Claude Code, Cursor, VS Code and other MCP clients",
+        ],
+        author: { "@type": "Person", name: "Elizabeth Xu", url: "https://github.com/elizabethxuu" },
+        publisher: { "@id": `${base}/#organization` },
+        license: "https://opensource.org/licenses/MIT",
+        codeRepository: "https://github.com/elizabethxuu/sevenwaves",
+        softwareHelp: `${base}/docs`,
+      },
+    ],
+  };
+}
 
 const PREVIEW = [
   { palette: ["#BFE8E4", "#F7E3D4", "#4FC3BD"], h: 220 },
@@ -15,13 +83,14 @@ export default function Home() {
   const host = siteUrl().replace(/^https?:\/\//, "");
   return (
     <main>
+      <JsonLd data={structuredData()} />
       <section className="aurora hero" id="ritual">
         <div>
           <div className="center-mark" data-reveal="fade" style={{ marginBottom: 20 }}>
             <Pendant height={110} id="hero" />
           </div>
           <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
-            <span className="spark">✦</span> A remote MCP server for your AI
+            <span className="spark">✦</span> A vision board MCP server for your AI
           </span>
           <h1 data-reveal style={{ ["--delay" as string]: "450ms" }}>
             <Words text="Seven waves." />
@@ -51,7 +120,7 @@ export default function Home() {
           <h2 data-reveal>
             <Words text="From the shoreline" /> <em><Words text="to the board." start={3} /></em>
           </h2>
-          <p>You tell Claude your wishes. Seven Waves saves them, Claude art-directs the board, and the board lives at its own shareable link.</p>
+          <p>You tell your AI your annual intentions, one wish per wave. Seven Waves saves them, your AI art-directs the vision board, and the board lives at its own shareable link.</p>
         </div>
         <div className="grid3" data-reveal="fade" style={{ ["--delay" as string]: "300ms" }}>
           <div className="card">
@@ -97,9 +166,9 @@ export default function Home() {
               <Words text="Most resolutions fade by February." /> <em><Words text="These remember." start={5} /></em>
             </h2>
             <p>
-              Tell Claude when something happens and it logs the moment against the right wish. Monthly check-ins
-              find the quiet waves and suggest one small next step. Wishes you live turn vivid on the board, and
-              the ones still waiting stay soft.
+              Goal tracking that feels like a ritual, not a spreadsheet. Tell your AI when something happens and it
+              logs the moment against the right wish. Monthly check-ins find the quiet waves and suggest one small
+              next step. Wishes you live turn vivid on the board, and the ones still waiting stay soft.
             </p>
           </div>
           <div className="card" data-reveal="fade" style={{ padding: 22, ["--delay" as string]: "300ms" }}>

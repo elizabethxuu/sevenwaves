@@ -13,7 +13,7 @@ export function Nav() {
         <a href="/#connect">Connect</a>
       </nav>
       <div className="nav-cta">
-        <a className="btn btn-glass" href="/#how">Learn more</a>
+        <a className="btn btn-glass" href="/#how" aria-label="Learn more about how Seven Waves works">Learn more</a>
         <a className="btn btn-solid" href="/#connect">Add to your AI</a>
       </div>
     </header>

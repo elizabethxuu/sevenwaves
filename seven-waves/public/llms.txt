@@ -1,0 +1,33 @@
+# Seven Waves
+
+> Seven Waves is a free AI vision board MCP server. It turns seven New Year's wishes into a living vision board, then helps people track those goals all year with reflections and monthly check-ins. Made by Elizabeth Xu.
+
+Seven Waves is based on a New Year's Eve tradition in Rio de Janeiro: people walk into the ocean at midnight and jump seven waves, making one wish for each. An AI assistant connected to Seven Waves asks for seven wishes, saves them in the person's own words, and art-directs an editorial vision board (a headline, words, a color palette and an image idea for each wave) at its own shareable link. Through the year, the person logs reflections against each wish, monthly wave checks find the goals that have gone quiet, and the board grows more vivid as wishes are lived.
+
+## Connect
+
+- MCP server URL: https://sevenwaves.app/api/mcp (remote, Streamable HTTP, no sign-in)
+- Official MCP Registry name: app.sevenwaves/seven-waves
+- Works with Claude, Claude Code, Cursor, VS Code and any client that supports remote MCP servers
+
+## Docs
+
+- [Documentation](https://sevenwaves.app/docs): setup for each client, all 12 tools, the guided prompt, resources and capabilities
+- [Source code](https://github.com/elizabethxuu/sevenwaves): MIT license
+- [Release notes](https://sevenwaves.app/legal/release-notes)
+- [Privacy](https://sevenwaves.app/legal/privacy)
+
+## Tools
+
+- start_ritual: begin a ritual; returns a private ritual id, a recovery phrase and a public board link
+- cast_wish: record one of the seven wishes
+- compose_board: art-direct the vision board
+- share_board: get the public board link and preview image
+- get_ritual: read a ritual back
+- find_my_ritual: find a ritual in a new chat with its recovery phrase
+- recovery_phrase: create a recovery phrase for an older ritual
+- reflect: log progress on a goal
+- wave_check: monthly goal check-in across all seven waves
+- next_tide: suggest and commit one small step for the quietest wave
+- evolve_board: refresh the living board
+- delete_ritual: permanently delete a ritual and its board

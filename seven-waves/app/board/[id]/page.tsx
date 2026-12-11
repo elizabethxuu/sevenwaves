@@ -63,9 +63,10 @@ export default async function BoardPage({ params }: Props) {
     const pct = Math.round(level * 100);
     const wish = r.wishes.find((x) => x.wave === w.wave);
     return (
-      <article className={i === 0 ? "wave-card feature" : i === b.waves.length - 1 && b.waves.length % 3 === 1 ? "wave-card wide" : "wave-card"} key={w.wave} data-reveal="fade" style={{ ["--delay" as string]: `${120 + i * 70}ms` }}>
-        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={i === 0 ? 320 : 230} photo={w.photo}>
+      <article className={i === 0 ? "wave-card feature" : i === b.waves.length - 1 && (b.waves.length - 1) % 3 === 1 ? "wave-card wide" : "wave-card"} key={w.wave} data-reveal="fade" style={{ ["--delay" as string]: `${120 + i * 70}ms` }}>
+        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={i === 0 ? 420 : 240} photo={w.photo}>
           <span className="num">{ROMAN[w.wave]}</span>
+          {!w.photo && <span className="tile-mark" aria-hidden="true">{ROMAN[w.wave]}</span>}
         </Tile>
         <div className="wave-body">
           <p className="eyebrow">Wave {ROMAN[w.wave]}</p>

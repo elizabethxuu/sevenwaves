@@ -1,6 +1,6 @@
 {
   "name": "seven-waves",
-  "version": "1.4.2",
+  "version": "1.0.0",
   "private": true,
   "description": "Seven Waves: an MCP server that turns seven New Year's wishes into a living vision board.",
   "scripts": {

@@ -53,7 +53,7 @@ export type Ritual = {
   shareId?: string;
   /** SHA-256 of the recovery phrase. The phrase itself is never stored. */
   phraseHash?: string;
-  /** Rituals created from 1.4 on never render by their private id. */
+  /** Rituals with a share id never render by their private id. */
   privateId?: boolean;
 };
 
@@ -143,7 +143,7 @@ export async function createRitual(input: { name: string; year: number; place?: 
   return { ritual, phrase };
 }
 
-/** Give a ritual from before 1.4 a share id. Returns a new recovery phrase only if one was just created. */
+/** Give an early ritual (made before share ids) a share id. Returns a new recovery phrase only if one was just created. */
 export async function ensureKeys(r: Ritual, opts: { phrase?: boolean } = {}): Promise<string | null> {
   let phrase: string | null = null;
   let changed = false;
@@ -167,7 +167,7 @@ export async function findByPhrase(phrase: string): Promise<Ritual | null> {
   return id ? getRitual(id) : null;
 }
 
-/** Public lookup for board pages, previews and Ask. Never resolves a 1.4+ ritual by its private id. */
+/** Public lookup for board pages, previews and Ask. Never resolves a ritual with privateId by its private id. */
 export async function getPublicRitual(param: string): Promise<Ritual | null> {
   const id = await getIndex(shareKey(param));
   if (id) return getRitual(id);
@@ -256,7 +256,7 @@ export const boardUrl = (r: Ritual) => `${siteUrl()}/board/${r.shareId ?? r.id}`
 
 export const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII"];
 
-export const VERSION = "1.4.2";
+export const VERSION = "1.0.0";
 
 /** Fixed-window rate limit per client IP (120 requests a minute). Skipped when Redis isn't configured. */
 export async function rateLimited(req: Request, limit = 120): Promise<boolean> {

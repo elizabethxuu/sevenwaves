@@ -3,6 +3,7 @@ import "./globals.css";
 import { Nav, Footer } from "./components/Chrome";
 import { RevealObserver } from "./components/Reveal";
 import { siteUrl } from "../lib/store";
+import { Analytics } from "@vercel/analytics/next";
 
 const description =
   "A remote MCP server that turns seven New Year's wishes into a living vision board, art directed by your AI, with check-ins all year.";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Footer />
         <RevealObserver />
+        <Analytics />
       </body>
     </html>
   );

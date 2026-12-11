@@ -1,0 +1,25 @@
+name: Uptime
+
+# Checks the live server every hour. If a check fails, GitHub emails the repo owner
+# (Settings > Notifications > Actions: "Send notifications for failed workflows only").
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Status endpoint
+        run: |
+          body=$(curl -fsS --max-time 20 https://sevenwaves.app/api/health)
+          echo "$body"
+          echo "$body" | grep -q '"status":"ok"'
+      - name: MCP endpoint answers initialize
+        run: |
+          curl -fsS --max-time 20 -X POST https://sevenwaves.app/api/mcp \
+            -H 'Content-Type: application/json' \
+            -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"uptime","version":"1"}}}' \
+            | grep -q '"seven-waves"'

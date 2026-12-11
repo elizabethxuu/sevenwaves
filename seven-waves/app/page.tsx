@@ -39,7 +39,7 @@ export default function Home() {
       </section>
 
       <div className="strip" data-reveal="fade">
-        <span><b>10</b>tools</span>
+        <span><b>12</b>tools</span>
         <span><b>1</b>guided prompt</span>
         <span><b>2</b>resources</span>
         <span><b>0</b>accounts needed</span>

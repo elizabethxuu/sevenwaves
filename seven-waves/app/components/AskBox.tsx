@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Props =
   | { mode: "claude"; suggestions: string[]; placeholder: string }
-  | { mode: "board"; ritualId: string; suggestions: string[]; placeholder: string };
+  | { mode: "board"; boardId: string; suggestions: string[]; placeholder: string };
 
 /** The AI lookup: a glowing prompt box. On a board it answers about that board; on the home page it opens Claude. */
 export function AskBox(props: Props) {
@@ -25,7 +25,7 @@ export function AskBox(props: Props) {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ritual_id: props.ritualId, question: text }),
+        body: JSON.stringify({ board_id: props.boardId, question: text }),
       });
       const data = await res.json();
       setAnswer(data.answer ?? "I couldn't find that on this board.");

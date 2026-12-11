@@ -2,6 +2,14 @@
 
 All notable changes to Seven Waves. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.4.0 · December 2026
+
+- Recovery phrases: every ritual gets four words and a number, and the new `find_my_ritual` tool brings it back in any chat. `recovery_phrase` creates one for rituals made before 1.4.
+- Board links now use a separate public share id. Viewing a board no longer reveals the private ritual id, so a shared link can't be used to change or delete it. Boards made before 1.4 keep their old links.
+- Structured results (`outputSchema` and `structuredContent`) on `start_ritual`, `find_my_ritual`, `share_board`, `get_ritual` and `wave_check`.
+- Server and tool icons, a server title and website in `initialize`, and an icon in the registry listing.
+- Anonymous usage counts in `/api/health`, Vercel Web Analytics (no cookies) and an hourly uptime check in GitHub Actions.
+
 ## 1.3.0 · December 2026
 
 - Added `delete_ritual`, so anyone can permanently delete their wishes, board, reflections and tides. It is marked `destructiveHint` and needs `confirm: "delete"`.

@@ -5,6 +5,10 @@ import {
   boardUrl,
   createRitual,
   deleteRitual,
+  ensureKeys,
+  findByPhrase,
+  bump,
+  siteUrl,
   intensity,
   newId,
   requireRitual,
@@ -19,19 +23,51 @@ const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const json = (label: string, data: unknown) =>
   text(`${label}\n\n${JSON.stringify(data, null, 2)}`);
 
-const ritualId = z.string().min(6).max(40).describe("The ritual id returned by start_ritual.");
+const ritualId = z
+  .string()
+  .min(6)
+  .max(40)
+  .describe("The private ritual id returned by start_ritual or find_my_ritual. Never share it publicly.");
+const ICONS = [{ src: `${siteUrl()}/icon-512.png`, mimeType: "image/png", sizes: ["512x512"] }];
+
+// Structured results that apps can read directly, alongside the text for the model.
+const structured = <T extends Record<string, unknown>>(t: string, data: T) => ({
+  content: [{ type: "text" as const, text: t }],
+  structuredContent: data,
+});
+
+const WaveStatusOut = z.object({
+  wave: z.number(),
+  wish: z.string().nullable(),
+  reflections: z.number(),
+  lastReflection: z.string().nullable(),
+  daysQuiet: z.number(),
+  intensity: z.number(),
+  state: z.string(),
+  openTides: z.array(z.string()),
+});
+const RitualOut = z.object({
+  ritual_id: z.string(),
+  name: z.string(),
+  year: z.number(),
+  place: z.string().optional(),
+  wishes: z.array(z.object({ wave: z.number(), text: z.string(), feeling: z.string().optional(), castAt: z.string() })),
+  boardComposed: z.boolean(),
+  boardUrl: z.string(),
+  reflections: z.number(),
+});
 const wave = z.number().int().min(1).max(7).describe("Which of the seven waves (1–7).");
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use 6-digit hex, e.g. #F4E9D8");
 
 function summary(r: Ritual) {
   return {
-    id: r.id,
+    ritual_id: r.id,
     name: r.name,
     year: r.year,
     place: r.place,
-    wishes: r.wishes.sort((a, b) => a.wave - b.wave),
+    wishes: [...r.wishes].sort((a, b) => a.wave - b.wave),
     boardComposed: Boolean(r.board),
-    boardUrl: boardUrl(r.id),
+    boardUrl: boardUrl(r),
     reflections: r.reflections.length,
   };
 }
@@ -46,17 +82,20 @@ const handler = createMcpHandler(
         title: "Start a Seven Waves ritual",
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
         description:
-          "Begin a new Seven Waves ritual for a year. In Brazil on New Year's Eve, people jump seven waves at midnight and make a wish with each. Call this first; it returns a ritual id used by every other tool.",
+          "Begin a new Seven Waves ritual for a year. In Brazil on New Year's Eve, people jump seven waves at midnight and make a wish with each. Call this first. It returns a private ritual id used by every other tool, and a recovery phrase. Always tell the person to save the recovery phrase somewhere safe: it is how they get back to their ritual in a new chat.",
         inputSchema: z.object({
           name: z.string().min(1).max(60).describe("Whose ritual this is, e.g. 'Liz'."),
           year: z.number().int().min(2000).max(2100).describe("The year being wished into."),
           place: z.string().max(80).optional().describe("Where the waves were jumped, e.g. 'Copacabana, Rio'."),
         }),
+        outputSchema: z.object({ ritual_id: z.string(), recovery_phrase: z.string(), board_url: z.string() }),
+        icons: ICONS,
       },
       async ({ name, year, place }) => {
-        const r = await createRitual({ name, year, place });
-        return text(
-          `A new ritual has begun for ${name}, ${year}.\nritual_id: ${r.id}\n\nNext: cast seven wishes with cast_wish (waves 1–7), one at a time.`,
+        const { ritual: r, phrase } = await createRitual({ name, year, place });
+        return structured(
+          `A new ritual has begun for ${name}, ${year}.\nritual_id: ${r.id}\nrecovery_phrase: ${phrase}\n\nTell ${name} to save the recovery phrase now. In any future chat, find_my_ritual with this phrase brings the ritual back. Keep the ritual_id private; the board has its own public link.\n\nNext: cast seven wishes with cast_wish (waves 1 to 7), one at a time.`,
+          { ritual_id: r.id, recovery_phrase: phrase, board_url: boardUrl(r) },
         );
       },
     );
@@ -118,6 +157,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id, title, intention, waves, closing }) => {
         const r = await requireRitual(ritual_id);
+        const firstBoard = !r.board;
         r.board = {
           title,
           intention,
@@ -126,7 +166,9 @@ const handler = createMcpHandler(
           composedAt: new Date().toISOString(),
         };
         await saveRitual(r);
-        return text(`The board is composed.\n${boardUrl(r.id)}`);
+        await ensureKeys(r);
+        if (firstBoard) await bump("boards");
+        return text(`The board is composed.\n${boardUrl(r)}`);
       },
     );
 
@@ -135,14 +177,26 @@ const handler = createMcpHandler(
       {
         title: "Share the board",
         annotations: { readOnlyHint: true, openWorldHint: false },
-        description: "Get the public link and preview image for a ritual's board, ready to post.",
+        description:
+          "Get the public link and preview image for a ritual's board, ready to post. The link uses a public share id, so posting it never exposes the private ritual id.",
         inputSchema: z.object({ ritual_id: ritualId }),
+        outputSchema: z.object({ composed: z.boolean(), board_url: z.string(), preview_image: z.string() }),
       },
       async ({ ritual_id }) => {
         const r = await requireRitual(ritual_id);
-        if (!r.board) return text("This ritual has no board yet. Call compose_board first.");
-        const url = boardUrl(r.id);
-        return text(`Board: ${url}\nPreview image: ${url}/opengraph-image\n\nAnyone with the link can view it.`);
+        await ensureKeys(r);
+        const url = boardUrl(r);
+        if (!r.board)
+          return structured("This ritual has no board yet. Call compose_board first.", {
+            composed: false,
+            board_url: url,
+            preview_image: `${url}/opengraph-image`,
+          });
+        return structured(`Board: ${url}\nPreview image: ${url}/opengraph-image\n\nAnyone with the link can view it, but only the ritual_id can change it.`, {
+          composed: true,
+          board_url: url,
+          preview_image: `${url}/opengraph-image`,
+        });
       },
     );
 
@@ -153,8 +207,13 @@ const handler = createMcpHandler(
         annotations: { readOnlyHint: true, openWorldHint: false },
         description: "Read a ritual: its wishes, whether a board exists, and reflection count.",
         inputSchema: z.object({ ritual_id: ritualId }),
+        outputSchema: RitualOut,
       },
-      async ({ ritual_id }) => json("Ritual", summary(await requireRitual(ritual_id))),
+      async ({ ritual_id }) => {
+        const r = await requireRitual(ritual_id);
+        const data = summary(r);
+        return structured(`Ritual\n\n${JSON.stringify(data, null, 2)}`, data);
+      },
     );
 
     // ─────────────────────────── THE YEAR ───────────────────────────
@@ -193,12 +252,14 @@ const handler = createMcpHandler(
         description:
           "A check-in across all seven waves: which wishes are moving, which are quiet, and which are lived. Returns data — summarize it warmly and honestly for the person, naming the quietest wave.",
         inputSchema: z.object({ ritual_id: ritualId }),
+        outputSchema: z.object({ year: z.number(), quietest: z.number().nullable(), waves: z.array(WaveStatusOut) }),
       },
       async ({ ritual_id }) => {
         const r = await requireRitual(ritual_id);
         const status = waveStatus(r);
         const quietest = [...status].filter((s) => s.wish).sort((a, b) => b.daysQuiet - a.daysQuiet)[0];
-        return json("Wave check", { year: r.year, quietest: quietest?.wave ?? null, waves: status });
+        const data = { year: r.year, quietest: quietest?.wave ?? null, waves: status };
+        return structured(`Wave check\n\n${JSON.stringify(data, null, 2)}`, data);
       },
     );
 
@@ -266,7 +327,60 @@ const handler = createMcpHandler(
           await saveRitual(r);
         }
         const states = waveStatus(r).map((s) => `${s.wave}: ${s.state} (${Math.round(s.intensity * 100)}%)`);
-        return text(`The board has evolved.\n${states.join("\n")}\n\n${boardUrl(r.id)}`);
+        return text(`The board has evolved.\n${states.join("\n")}\n\n${boardUrl(r)}`);
+      },
+    );
+
+    server.registerTool(
+      "find_my_ritual",
+      {
+        title: "Find my ritual",
+        annotations: { readOnlyHint: true, openWorldHint: false },
+        description:
+          "Bring back a person's ritual in a new chat using the recovery phrase they saved when it started (four words and a number, like coral-tide-linen-moon-42). Call this whenever someone asks about their Seven Waves and no ritual_id is in the conversation. Ask them for the phrase; never guess it.",
+        inputSchema: z.object({
+          recovery_phrase: z.string().min(8).max(80).describe("The recovery phrase, e.g. coral-tide-linen-moon-42."),
+        }),
+        outputSchema: z.object({ found: z.boolean(), ritual: RitualOut.optional() }),
+      },
+      async ({ recovery_phrase }) => {
+        const r = await findByPhrase(recovery_phrase);
+        if (!r)
+          return structured(
+            "No ritual matches that recovery phrase. Check the spelling with the person, or start a new ritual with start_ritual.",
+            { found: false },
+          );
+        await ensureKeys(r);
+        const data = summary(r);
+        return structured(`Found ${r.name}'s Seven Waves ${r.year}.\nritual_id: ${r.id}\n\n${JSON.stringify(data, null, 2)}`, {
+          found: true,
+          ritual: data,
+        });
+      },
+    );
+
+    server.registerTool(
+      "recovery_phrase",
+      {
+        title: "Get a recovery phrase",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+        description:
+          "Create a recovery phrase for a ritual that started before recovery phrases existed, so the person can find it again in any chat. Rituals that already have one keep it; it can't be shown again.",
+        inputSchema: z.object({ ritual_id: ritualId }),
+        outputSchema: z.object({ created: z.boolean(), recovery_phrase: z.string().optional() }),
+      },
+      async ({ ritual_id }) => {
+        const r = await requireRitual(ritual_id);
+        const phrase = await ensureKeys(r, { phrase: true });
+        if (!phrase)
+          return structured(
+            "This ritual already has a recovery phrase. It was shown once when the ritual started and isn't stored, so it can't be shown again.",
+            { created: false },
+          );
+        return structured(`recovery_phrase: ${phrase}\n\nTell the person to save it somewhere safe.`, {
+          created: true,
+          recovery_phrase: phrase,
+        });
       },
     );
 
@@ -284,7 +398,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id }) => {
         const r = await requireRitual(ritual_id);
-        await deleteRitual(r.id);
+        await deleteRitual(r);
         return text(`Deleted ${r.name}'s Seven Waves ${r.year}. The wishes, board and reflections are gone, and the board link no longer works.`);
       },
     );
@@ -335,7 +449,7 @@ const handler = createMcpHandler(
             {
               uri: uri.href,
               mimeType: "application/json",
-              text: JSON.stringify({ url: boardUrl(r.id), board: r.board ?? null, status: waveStatus(r) }, null, 2),
+              text: JSON.stringify({ url: boardUrl(r), board: r.board ?? null, status: waveStatus(r) }, null, 2),
             },
           ],
         };
@@ -358,9 +472,15 @@ const handler = createMcpHandler(
     );
   },
   {
-    serverInfo: { name: "seven-waves", version: VERSION },
+    serverInfo: {
+      name: "seven-waves",
+      title: "Seven Waves",
+      version: VERSION,
+      websiteUrl: siteUrl(),
+      icons: ICONS,
+    } as { name: string; version: string },
     instructions:
-      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, evolve_board to refresh the board, and delete_ritual only when the person asks to delete their data. Boards are public to anyone with the link, so never put private details in a wish. Avoid em dashes in titles and headlines.",
+      "Seven Waves turns seven New Year's wishes into a living vision board. For a new ritual, call start_ritual, then cast_wish once per wave (1 to 7) using the person's exact words, then compose_board and share_board. Later in the year, use reflect to log moments, wave_check for a monthly check-in, next_tide to suggest one small step for a quiet wave, evolve_board to refresh the board, and delete_ritual only when the person asks to delete their data. Boards are public to anyone with the link, so never put private details in a wish. The ritual_id is private: never post it, and share the board_url instead. If someone returns without a ritual_id in the conversation, ask for their recovery phrase and call find_my_ritual. Avoid em dashes in titles and headlines.",
   },
 );
 

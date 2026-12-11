@@ -31,6 +31,17 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           </li>
           <li>Seven Waves does not sell data, show ads, or use tracking cookies.</li>
         </ul>
+        <h2>Your recovery phrase and private id</h2>
+        <p>
+          Each ritual gets a private id and a recovery phrase of four words and a number. Only a hash of the phrase is
+          stored, so it can&apos;t be shown again. Board links use a separate public id, so sharing a board never lets
+          anyone change or delete it.
+        </p>
+        <h2>Usage numbers</h2>
+        <p>
+          Seven Waves counts how many rituals and boards exist in total, and uses Vercel Web Analytics for anonymous page
+          view counts without cookies. Neither records who you are or what you wished for.
+        </p>
         <h2>Deleting your data</h2>
         <p>
           Ask your AI to delete your Seven Waves. The delete_ritual tool permanently removes your wishes, board,
@@ -108,7 +119,7 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
           <li>No accounts, passwords or payment details are ever collected.</li>
           <li>Every tool input has a length limit, and requests are rate limited per client.</li>
           <li>Each tool declares whether it only reads, writes or deletes. The one delete tool needs an explicit confirmation.</li>
-          <li>Board ids are long and random, so links can&apos;t be guessed.</li>
+          <li>Board links use a public id that can only view a board. Changing or deleting it needs the private ritual id, which is never shown on the board.</li>
         </ul>
         <h2>Reporting a vulnerability</h2>
         <p>
@@ -129,6 +140,12 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
     updated: "December 2026",
     body: (
       <>
+        <h2>1.4 · December 2026</h2>
+        <ul>
+          <li>Recovery phrases and a find_my_ritual tool, so you can come back to your ritual in any chat, all year.</li>
+          <li>Board links now use a separate public id. Sharing a board no longer lets anyone change or delete it.</li>
+          <li>Structured results for apps, server and tool icons, anonymous usage counts and an hourly uptime check.</li>
+        </ul>
         <h2>1.3 · December 2026</h2>
         <ul>
           <li>New delete_ritual tool, so anyone can permanently delete their wishes and board.</li>

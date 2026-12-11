@@ -148,38 +148,15 @@ const PAGES: Record<string, { title: string; updated: string; body: React.ReactN
     updated: "December 2026",
     body: (
       <>
-        <h2>1.4 · December 2026</h2>
-        <ul>
-          <li>Recovery phrases and a find_my_ritual tool, so you can come back to your ritual in any chat, all year.</li>
-          <li>Board links now use a separate public id. Sharing a board no longer lets anyone change or delete it.</li>
-          <li>Structured results for apps, server and tool icons, anonymous usage counts and an hourly uptime check.</li>
-          <li>Better search and accessibility: a canonical address for every page, structured data, self-hosted fonts and stronger text contrast.</li>
-        </ul>
-        <h2>1.3 · December 2026</h2>
-        <ul>
-          <li>New delete_ritual tool, so anyone can permanently delete their wishes and board.</li>
-          <li>Opening the server address in a browser now shows the setup page.</li>
-          <li>One-click install for Cursor and VS Code, automated tests, and wording that covers every MCP client.</li>
-        </ul>
-        <h2>1.2 · December 2026</h2>
-        <ul>
-          <li>Words reveal as you scroll, and the Connect card has its own background.</li>
-          <li>Rate limiting, a public status check at /api/health, and a Security page.</li>
-          <li>Link previews, a sitemap and a 404 page. Clearer descriptions across the site.</li>
-        </ul>
-        <h2>1.1 · December 2026</h2>
-        <ul>
-          <li>New spiral wave mark.</li>
-          <li>Docs page with setup for Claude, Claude Code, Cursor and VS Code.</li>
-          <li>Tool annotations, input limits and server instructions for MCP clients.</li>
-          <li>Ask: a lookup that answers questions about any board.</li>
-          <li>Disclaimer, Privacy Policy, Terms of Use and Accessibility pages.</li>
-        </ul>
         <h2>1.0 · December 2026</h2>
+        <p>The first public release of Seven Waves.</p>
         <ul>
-          <li>Seven Waves MCP for Claude: start a ritual, cast seven wishes, compose and share a board.</li>
-          <li>All-year tools: reflect, wave check, next tide and evolve board.</li>
-          <li>The guided New Year&apos;s ritual prompt, plus board and wishes resources.</li>
+          <li>The ritual: start a ritual, cast seven wishes in your own words, and let your AI compose an editorial vision board at its own link.</li>
+          <li>All year: log reflections, run a monthly wave check, commit one small next step for a quiet wish, and watch the board evolve.</li>
+          <li>Coming back: a recovery phrase and find_my_ritual bring your ritual back in any chat.</li>
+          <li>Private by design: board links use a public id, so sharing a board never lets anyone change or delete it. delete_ritual removes everything.</li>
+          <li>For MCP clients: 12 tools with annotations, structured results, a guided prompt, two resources, icons and one-click install for Cursor and VS Code.</li>
+          <li>Reliability: rate limiting, a public status check, automated tests and an hourly uptime check.</li>
         </ul>
       </>
     ),

@@ -447,3 +447,4 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 @keyframes nyTick { 0% { opacity: 0; transform: scale(1.25); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
 @keyframes nyYear { to { opacity: 1; transform: none; filter: none; } }
 @keyframes nyOut { to { opacity: 0; visibility: hidden; } }
+.nav-slim .slim-cta { background: #fff; border: 1px solid rgba(18,35,47,.14); }

@@ -7,6 +7,7 @@ import { Pendant } from "../../components/Logo";
 import { AskBox } from "../../components/AskBox";
 import { Words } from "../../components/Reveal";
 import { Tide } from "../../components/Tide";
+import { NewYearIntro } from "../../components/NewYearIntro";
 import { displaySrc } from "../../../lib/photos";
 
 export const dynamic = "force-dynamic";
@@ -164,46 +165,32 @@ export default async function BoardPage({ params }: Props) {
 
   return (
     <main>
-      <section className="aurora board-hero">
-        <div className="center-mark" data-reveal="fade" style={{ marginBottom: 18 }}>
-          <Pendant height={84} id="bh" />
-        </div>
-        <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
-          <span className="spark">✦</span> Composed with AI
-        </span>
+      <NewYearIntro year={r.year} id={id} />
+      <section className="board-hero white-hero">
+        <p className="year-kicker" data-reveal="fade" style={{ ["--delay" as string]: "150ms" }}>
+          Seven Waves{r.place ? ` · ${clean(r.place)}` : ""}
+        </p>
         <h1
-          className={fill ? "year photo-year" : "year"}
+          className={fill ? "year clean-year photo-fill" : "year clean-year"}
           data-reveal="fade"
           style={{ ["--delay" as string]: "300ms", ...(fill ? { ["--fill" as string]: `url("${displaySrc(fill)}")` } : {}) }}
         >
           {r.year}
         </h1>
         <div className="year-clock" data-reveal="fade" style={{ ["--delay" as string]: "700ms" }}>
-          <span className="clock-label">{clock.label}</span>
           <span className="months" aria-hidden="true">
             {MONTHS.map((m, k) => (
               <span key={m} className={k < clock.month ? "m past" : k === clock.month ? "m now" : "m"}>
                 <i />
-                <b>{m}</b>
               </span>
             ))}
           </span>
+          <span className="clock-label">{clock.label}</span>
         </div>
-        <div className="hero-pinned">
-          {r.place && (
-            <span className="stamp" data-reveal="fade" style={{ ["--delay" as string]: "1300ms" }}>
-              <small>Cast in</small>
-              {r.place}
-            </span>
-          )}
-          <p className="intent note" data-reveal style={{ ["--delay" as string]: "800ms", ["--step" as string]: "40ms" }}>
-            <span className="tape" aria-hidden="true" />
-            <Words text={clean(b.intention)} />
-          </p>
-          <span className="sticker" data-reveal="fade" style={{ ["--delay" as string]: "1500ms" }}>
-            {b.waves.length} wishes
-          </span>
-        </div>
+        <p className="intent note" data-reveal style={{ ["--delay" as string]: "900ms", ["--step" as string]: "40ms" }}>
+          <span className="tape" aria-hidden="true" />
+          <Words text={clean(b.intention)} />
+        </p>
         <div className="strip" data-reveal="fade" style={{ ["--delay" as string]: "1900ms" }} aria-hidden="true">
           {b.waves.map((w) => (
             <Tile key={w.wave} palette={w.palette} seed={w.wave * 3 + 1} height={150} photo={w.photo}>

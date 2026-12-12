@@ -417,3 +417,34 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .board-foot { padding: 8px 24px 40px; text-align: center; }
 .board-foot p { margin: 0 auto; max-width: 760px; font-size: 11.5px; line-height: 1.6; color: #8a949a; }
 .board-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Cleaner year: solid ink, light weight, lots of air */
+.year-kicker { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: #5f6a72; }
+.board-hero .year.clean-year { font-family: var(--serif); font-weight: 300; font-size: clamp(130px, 20vw, 300px); line-height: .82; letter-spacing: -0.05em; margin: 18px 0 26px; color: var(--ink); background: none; -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; animation: none; }
+.board-hero:has(.clean-year) { padding-top: 120px; }
+.year-clock { gap: 14px; margin-bottom: 44px; }
+.year-clock .months { gap: 5px; }
+.year-clock .months .m { width: 26px; }
+.year-clock .months .m i { height: 2px; }
+.year-clock .months .m.now i { height: 2px; box-shadow: none; }
+.year-clock .clock-label { font-size: 17px; color: #5a6870; }
+.board-hero .intent.note { margin: 0 auto; }
+
+/* White hero, the year filled with the first photo (clean: no stroke, no shadow) */
+.board-hero.white-hero { background: #fff; }
+.board-hero .year.clean-year.photo-fill { background-image: var(--fill); background-size: cover; background-position: center 45%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; font-weight: 500; }
+
+/* New Year's opening */
+.ny-intro { position: fixed; inset: 0; z-index: 100; background: radial-gradient(120% 90% at 50% 115%, #23405c 0%, #0f1e33 45%, #070d18 100%); display: grid; place-items: center; cursor: pointer; animation: nyOut 1.4s ease 10.6s forwards; }
+.ny-sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ny-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(90px, 14vw, 200px); color: #f6efe6; }
+.ny-count span { grid-area: 1 / 1; opacity: 0; animation: nyTick .95s ease-in-out forwards; }
+.ny-count span:nth-child(1) { animation-delay: .3s; }
+.ny-count span:nth-child(2) { animation-delay: 1.25s; }
+.ny-count span:nth-child(3) { animation-delay: 2.2s; }
+.ny-year { position: relative; display: flex; flex-direction: column; align-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(130px, 20vw, 300px); line-height: .82; letter-spacing: -0.05em; color: #fbf4ea; text-shadow: 0 0 40px rgba(255,214,160,.25); opacity: 0; transform: scale(.92); filter: blur(10px); animation: nyYear 1.8s cubic-bezier(.2,.7,.2,1) 3.4s forwards; }
+.ny-year small { font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: #ffc9a8; margin-bottom: 26px; }
+@keyframes nyTick { 0% { opacity: 0; transform: scale(1.12); } 30% { opacity: 1; transform: scale(1); } 70% { opacity: 1; transform: scale(.98); } 100% { opacity: 0; transform: scale(.94); } }
+@keyframes nyYear { to { opacity: 1; transform: none; filter: none; } }
+@keyframes nyOut { to { opacity: 0; visibility: hidden; } }
+.nav-slim .slim-cta { background: #fff; border: 1px solid rgba(18,35,47,.14); }

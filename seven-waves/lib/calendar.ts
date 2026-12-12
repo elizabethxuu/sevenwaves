@@ -1,10 +1,11 @@
 import type { Ritual } from "./store";
 import { boardUrl } from "./store";
+import { checkinPrompt, checkinUrl } from "./checkin";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const stamp = (d: Date) =>
   `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
 /** Fold lines to 75 octets as RFC 5545 requires. */
 function fold(line: string) {
@@ -33,12 +34,11 @@ export function waveCheckCalendar(r: Ritual) {
   const months = Math.max(1, 12 - first.getUTCMonth());
   const dt = `${first.getUTCFullYear()}${pad(first.getUTCMonth() + 1)}01T090000`;
   const board = boardUrl(r);
-  const prompt = "Do my Seven Waves wave check";
-  const claude = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+  const check = checkinUrl(r);
   const description = [
-    "Your monthly Seven Waves check-in.",
-    `Open your AI and say: "${prompt}". If it asks, give your recovery phrase.`,
-    `Start in Claude: ${claude}`,
+    "Your monthly Seven Waves check-in. Two minutes.",
+    `One tap to start: ${check}`,
+    `Or tell your AI: "${checkinPrompt(r)}". If it asks, give your recovery phrase.`,
     `Your board: ${board}`,
   ].join("\n");
   const lines = [
@@ -56,7 +56,7 @@ export function waveCheckCalendar(r: Ritual) {
     `RRULE:FREQ=MONTHLY;BYMONTHDAY=1;COUNT=${months}`,
     `SUMMARY:${esc(`Seven Waves wave check · ${year}`)}`,
     `DESCRIPTION:${esc(description)}`,
-    `URL:${board}`,
+    `URL:${check}`,
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
     "TRIGGER:PT0M",

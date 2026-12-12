@@ -2,6 +2,7 @@ import { createMcpHandler } from "mcp-handler";
 import { ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { displaySrc, findPhoto, ownPhoto, photoById } from "../../../lib/photos";
+import { checkinUrl } from "../../../lib/checkin";
 import { calendarUrl } from "../../../lib/calendar";
 import { BOARD_APP_URI, MCP_APP_MIME, boardAppHtml } from "../../../lib/boardApp";
 import {
@@ -55,6 +56,7 @@ const BoardOut = z.object({
   composed: z.boolean(),
   board_url: z.string(),
   calendar_url: z.string(),
+  check_url: z.string(),
   preview_image: z.string(),
   name: z.string(),
   year: z.number(),
@@ -83,6 +85,7 @@ function boardPayload(r: Ritual) {
     composed: Boolean(r.board),
     board_url: url,
     calendar_url: calendarUrl(r),
+    check_url: checkinUrl(r),
     preview_image: `${url}/opengraph-image`,
     name: r.name,
     year: r.year,
@@ -285,7 +288,7 @@ const handler = createMcpHandler(
         const data = boardPayload(r);
         if (!r.board) return structured("This ritual has no board yet. Call compose_board first.", data);
         return structured(
-          `Board: ${data.board_url}\nPreview image: ${data.preview_image}\nMonthly wave checks for their calendar: ${data.calendar_url}\n\nAnyone with the board link can view it, but only the ritual_id can change it.`,
+          `Board: ${data.board_url}\nPreview image: ${data.preview_image}\nMonthly wave checks for their calendar: ${data.calendar_url}\nOne-tap wave check page: ${data.check_url}\n\nAnyone with the board link can view it, but only the ritual_id can change it.`,
           data,
         );
       },

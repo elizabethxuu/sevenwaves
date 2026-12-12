@@ -5,6 +5,7 @@ import { Tile } from "../../components/Tile";
 import { Pendant } from "../../components/Logo";
 import { AskBox } from "../../components/AskBox";
 import { Words } from "../../components/Reveal";
+import { Tide } from "../../components/Tide";
 
 export const dynamic = "force-dynamic";
 
@@ -135,7 +136,7 @@ export default async function BoardPage({ params }: Props) {
       </div>
 
       <section className="wrap" style={{ paddingTop: 80 }}>
-        <div className="aurora ask-section">
+        <div className="sunset ask-section">
           <p className="eyebrow">✦ Ask this board</p>
           <h2 data-reveal>
             <Words text="Ask about" /> <em><Words text="your year." start={2} /></em>
@@ -149,7 +150,9 @@ export default async function BoardPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="aurora closing">
+      <section className="wrap closing-wrap">
+       <div className="tide-card closing">
+        <Tide />
         <div className="center-mark">
           <Pendant height={64} id="close" />
         </div>
@@ -159,6 +162,7 @@ export default async function BoardPage({ params }: Props) {
         <a className="pill calendar-pill" href={`/board/${id}/calendar.ics`}>
           <span className="spark">✦</span> Add monthly wave checks to your calendar
         </a>
+       </div>
       </section>
     </main>
   );

@@ -33,12 +33,12 @@ export function NewYearIntro({ year, id }: { year: number; id: string }) {
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     type Burst = { at: number; x: number; y: number; kind: "peony" | "ring" | "willow" | "crackle"; c1: string; c2: string; size: number; sparks: { a: number; v: number; tw: number }[] };
     const plan: Omit<Burst, "sparks">[] = [
-      { at: 1.6, x: 0.27, y: 0.36, kind: "peony", c1: "#ffb38a", c2: "#fff1e0", size: 1 },
-      { at: 2.15, x: 0.73, y: 0.3, kind: "ring", c1: "#5fe0d6", c2: "#ffd27a", size: 1.05 },
-      { at: 2.75, x: 0.5, y: 0.2, kind: "willow", c1: "#ffc65c", c2: "#fff3cf", size: 1.3 },
-      { at: 3.3, x: 0.18, y: 0.24, kind: "ring", c1: "#ff8fa3", c2: "#9ff0e8", size: 0.9 },
-      { at: 3.7, x: 0.82, y: 0.44, kind: "crackle", c1: "#ffd27a", c2: "#ffffff", size: 0.9 },
-      { at: 4.15, x: 0.5, y: 0.28, kind: "willow", c1: "#ffc65c", c2: "#fff6dc", size: 1.7 },
+      { at: 4.1, x: 0.27, y: 0.36, kind: "peony", c1: "#ffb38a", c2: "#fff1e0", size: 1 },
+      { at: 4.8, x: 0.73, y: 0.3, kind: "ring", c1: "#5fe0d6", c2: "#ffd27a", size: 1.05 },
+      { at: 5.5, x: 0.5, y: 0.2, kind: "willow", c1: "#ffc65c", c2: "#fff3cf", size: 1.3 },
+      { at: 6.2, x: 0.18, y: 0.24, kind: "ring", c1: "#ff8fa3", c2: "#9ff0e8", size: 0.9 },
+      { at: 6.9, x: 0.82, y: 0.44, kind: "crackle", c1: "#ffd27a", c2: "#ffffff", size: 0.9 },
+      { at: 7.6, x: 0.5, y: 0.28, kind: "willow", c1: "#ffc65c", c2: "#fff6dc", size: 1.7 },
     ];
     const bursts: Burst[] = plan.map((p) => {
       const n = p.kind === "willow" ? 90 : p.kind === "crackle" ? 60 : 84;
@@ -77,9 +77,9 @@ export function NewYearIntro({ year, id }: { year: number; id: string }) {
       for (const b of bursts) {
         const bx = b.x * c.width, by = b.y * c.height;
         // the rocket: a thin rising line with a glittering tail
-        const up = t - (b.at - 0.6);
-        if (up >= 0 && up < 0.6) {
-          const k = 1 - Math.pow(1 - up / 0.6, 2);
+        const up = t - (b.at - 0.9);
+        if (up >= 0 && up < 0.9) {
+          const k = 1 - Math.pow(1 - up / 0.9, 2);
           const y0 = c.height * 1.05, yy = y0 + (by - y0) * k;
           const grad = ctx.createLinearGradient(bx, yy, bx, yy + 90 * dpr);
           grad.addColorStop(0, b.c2); grad.addColorStop(1, "rgba(0,0,0,0)");
@@ -123,10 +123,10 @@ export function NewYearIntro({ year, id }: { year: number; id: string }) {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-      if (t < 6.8) raf = requestAnimationFrame(draw);
+      if (t < 12) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
-    const done = window.setTimeout(() => setShow(false), 6800);
+    const done = window.setTimeout(() => setShow(false), 12000);
     return () => { cancelAnimationFrame(raf); clearTimeout(done); window.removeEventListener("resize", size); };
   }, [show]);
 

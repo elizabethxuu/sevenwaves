@@ -417,3 +417,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .board-foot { padding: 8px 24px 40px; text-align: center; }
 .board-foot p { margin: 0 auto; max-width: 760px; font-size: 11.5px; line-height: 1.6; color: #8a949a; }
 .board-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Cleaner year: solid ink, light weight, lots of air */
+.year-kicker { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: #5f6a72; }
+.board-hero .year.clean-year { font-family: var(--serif); font-weight: 300; font-size: clamp(130px, 20vw, 300px); line-height: .82; letter-spacing: -0.05em; margin: 18px 0 26px; color: var(--ink); background: none; -webkit-text-fill-color: currentColor; -webkit-text-stroke: 0; filter: none; animation: none; }
+.board-hero:has(.clean-year) { padding-top: 120px; }
+.year-clock { gap: 14px; margin-bottom: 44px; }
+.year-clock .months { gap: 5px; }
+.year-clock .months .m { width: 26px; }
+.year-clock .months .m i { height: 2px; }
+.year-clock .months .m.now i { height: 2px; box-shadow: none; }
+.year-clock .clock-label { font-size: 17px; color: #5a6870; }
+.board-hero .intent.note { margin: 0 auto; }

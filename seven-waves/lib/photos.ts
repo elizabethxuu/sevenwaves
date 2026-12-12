@@ -76,6 +76,32 @@ async function searchOnce(q: string, wide: boolean): Promise<Photo | null> {
 
 const UA = "SevenWaves/1.0 (+https://sevenwaves.app)";
 
+/** One specific openly licensed photo, chosen by its Openverse image id, with its credit and license. */
+export async function photoById(id: string): Promise<Photo | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  try {
+    const res = await fetch(`${OPENVERSE}/v1/images/${id}/`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(3500) });
+    if (!res.ok) return null;
+    const pick = (await res.json()) as OpenverseImage;
+    if (!["by", "by-sa", "cc0", "pdm"].includes(pick.license)) return null;
+    const orig = pick.url ? smaller(pick.url) : null;
+    const src = pick.thumbnail && (await loads(pick.thumbnail)) ? pick.thumbnail : orig && proxyAllowed(orig) && (await loads(orig)) ? orig : null;
+    if (!src) return null;
+    const license = `${pick.license.toUpperCase()}${pick.license_version ? ` ${pick.license_version}` : ""}`;
+    return {
+      src,
+      ...(orig && proxyAllowed(orig) && orig !== src ? { original: orig } : {}),
+      credit: pick.creator ? `${pick.creator}` : "Unknown creator",
+      creditUrl: pick.creator_url ?? pick.foreign_landing_url ?? undefined,
+      license: pick.license === "cc0" ? "CC0" : pick.license === "pdm" ? "Public domain" : `CC ${license}`,
+      licenseUrl: pick.license_url ?? undefined,
+      sourceUrl: pick.foreign_landing_url ?? undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** WordPress Photo Directory originals are huge: ask its image CDN for a 1200px copy. */
 function smaller(u: string): string {
   try {

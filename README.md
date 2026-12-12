@@ -14,6 +14,11 @@
   <a href="https://github.com/elizabethxuu/sevenwaves/actions/workflows/ci.yml"><img src="https://github.com/elizabethxuu/sevenwaves/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://sevenwaves.app/api/health"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-2f8f88" alt="MCP: Streamable HTTP" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f5ae97" alt="MIT License" /></a>
+  <a href="https://glama.ai/mcp/servers/elizabethxuu/sevenwaves"><img src="https://img.shields.io/badge/Glama-listed-2f8f88" alt="Listed on Glama" /></a>
+</p>
+
+<p align="center">
+  <a href="https://glama.ai/mcp/servers/elizabethxuu/sevenwaves"><img width="380" height="200" src="https://glama.ai/mcp/servers/elizabethxuu/sevenwaves/badge" alt="Seven Waves MCP server on Glama" /></a>
 </p>
 
 <p align="center">
@@ -38,7 +43,7 @@ On Copacabana at midnight on New Year's Eve, people dressed in white wade into t
 ## Connect
 
 **Server URL:** `https://sevenwaves.app/api/mcp`
-Remote · Streamable HTTP · No sign-in required · Version 1.0.0 · Official MCP Registry: `app.sevenwaves/seven-waves` · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
+Remote · Streamable HTTP · No sign-in required · Version 1.0.0 · Official MCP Registry: `app.sevenwaves/seven-waves` · [Glama](https://glama.ai/mcp/servers/elizabethxuu/sevenwaves) · The earlier address, `seven-waves.vercel.app`, still works · [Live status](https://sevenwaves.app/api/health)
 
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=seven-waves&config=eyJ1cmwiOiJodHRwczovL3NldmVud2F2ZXMuYXBwL2FwaS9tY3AifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=seven-waves&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A//sevenwaves.app/api/mcp%22%7D)

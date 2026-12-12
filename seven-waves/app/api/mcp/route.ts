@@ -1,7 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { displaySrc, findPhoto, ownPhoto } from "../../../lib/photos";
+import { displaySrc, findPhoto, ownPhoto, photoById } from "../../../lib/photos";
 import { calendarUrl } from "../../../lib/calendar";
 import { BOARD_APP_URI, MCP_APP_MIME, boardAppHtml } from "../../../lib/boardApp";
 import {
@@ -403,6 +403,11 @@ const handler = createMcpHandler(
               words: z.array(z.string()).max(6).optional(),
               imagery: z.string().optional().describe("A new image direction. A new photo is found for it if the board uses photos."),
               photo_url: z.string().url().max(500).optional().describe("The person's own https photo link for this wave."),
+              openverse_id: z
+                .string()
+                .regex(/^[0-9a-f-]{36}$/i)
+                .optional()
+                .describe("Use one specific openly licensed photo, by its Openverse image id (CC BY, CC BY-SA, CC0 or public domain). Its creator and license are credited on the board."),
             })
             .optional(),
         }),
@@ -421,6 +426,9 @@ const handler = createMcpHandler(
             if (revise.photo_url) {
               const own = ownPhoto(revise.photo_url);
               if (own) bw.photo = own;
+            } else if (revise.openverse_id) {
+              const picked = await photoById(revise.openverse_id);
+              if (picked) bw.photo = picked;
             } else if (revise.imagery && r.board.photos && !bw.photo?.own) {
               bw.photo = undefined;
               await addPhotos([bw]);
@@ -430,7 +438,7 @@ const handler = createMcpHandler(
         }
         const states = waveStatus(r).map((s) => `${s.wave}: ${s.state} (${Math.round(s.intensity * 100)}%)`);
         const rw = revise && r.board?.waves.find((x) => x.wave === revise.wave);
-        const photoNote = rw && (revise.imagery || revise.photo_url)
+        const photoNote = rw && (revise.imagery || revise.photo_url || revise.openverse_id)
           ? rw.photo
             ? `\nWave ${rw.wave} photo: ${rw.photo.own ? "the person's own photo" : `found (${rw.photo.credit})`}.`
             : `\nWave ${rw.wave} photo: none found for that direction. Try 2 or 3 plainer scene words, or ask for their own photo link.`

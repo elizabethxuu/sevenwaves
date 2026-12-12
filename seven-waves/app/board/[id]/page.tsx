@@ -7,6 +7,8 @@ import { Pendant } from "../../components/Logo";
 import { AskBox } from "../../components/AskBox";
 import { Words } from "../../components/Reveal";
 import { Tide } from "../../components/Tide";
+import { NewYearIntro } from "../../components/NewYearIntro";
+import { displaySrc } from "../../../lib/photos";
 
 export const dynamic = "force-dynamic";
 
@@ -148,6 +150,7 @@ export default async function BoardPage({ params }: Props) {
   );
 
   // The year, filled with the first wave's photo, and a clock that keeps the board alive all year.
+  const fill = b.waves.find((w) => w.photo)?.photo;
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const now = Date.now();
   const start = Date.UTC(r.year, 0, 1);
@@ -162,11 +165,16 @@ export default async function BoardPage({ params }: Props) {
 
   return (
     <main>
-      <section className="aurora board-hero">
+      <NewYearIntro year={r.year} id={id} />
+      <section className="board-hero white-hero">
         <p className="year-kicker" data-reveal="fade" style={{ ["--delay" as string]: "150ms" }}>
           Seven Waves{r.place ? ` · ${clean(r.place)}` : ""}
         </p>
-        <h1 className="year clean-year" data-reveal="fade" style={{ ["--delay" as string]: "300ms" }}>
+        <h1
+          className={fill ? "year clean-year photo-fill" : "year clean-year"}
+          data-reveal="fade"
+          style={{ ["--delay" as string]: "300ms", ...(fill ? { ["--fill" as string]: `url("${displaySrc(fill)}")` } : {}) }}
+        >
           {r.year}
         </h1>
         <div className="year-clock" data-reveal="fade" style={{ ["--delay" as string]: "700ms" }}>

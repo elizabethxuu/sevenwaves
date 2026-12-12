@@ -429,3 +429,21 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .year-clock .months .m.now i { height: 2px; box-shadow: none; }
 .year-clock .clock-label { font-size: 17px; color: #5a6870; }
 .board-hero .intent.note { margin: 0 auto; }
+
+/* White hero, the year filled with the first photo (clean: no stroke, no shadow) */
+.board-hero.white-hero { background: #fff; }
+.board-hero .year.clean-year.photo-fill { background-image: var(--fill); background-size: cover; background-position: center 45%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; font-weight: 500; }
+
+/* New Year's opening */
+.ny-intro { position: fixed; inset: 0; z-index: 100; background: #fff; display: grid; place-items: center; cursor: pointer; animation: nyOut .7s ease 2.9s forwards; }
+.ny-sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ny-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(90px, 14vw, 200px); color: var(--ink); }
+.ny-count span { grid-area: 1 / 1; opacity: 0; animation: nyTick .42s ease-out forwards; }
+.ny-count span:nth-child(1) { animation-delay: .1s; }
+.ny-count span:nth-child(2) { animation-delay: .52s; }
+.ny-count span:nth-child(3) { animation-delay: .94s; }
+.ny-year { position: relative; display: flex; flex-direction: column; align-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(130px, 20vw, 300px); line-height: .82; letter-spacing: -0.05em; color: var(--ink); opacity: 0; transform: scale(.92); filter: blur(10px); animation: nyYear 1s cubic-bezier(.2,.7,.2,1) 1.4s forwards; }
+.ny-year small { font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: .34em; text-transform: uppercase; color: #b4553f; margin-bottom: 26px; }
+@keyframes nyTick { 0% { opacity: 0; transform: scale(1.25); } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
+@keyframes nyYear { to { opacity: 1; transform: none; filter: none; } }
+@keyframes nyOut { to { opacity: 0; visibility: hidden; } }

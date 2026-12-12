@@ -393,3 +393,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .wish-list li { display: flex; gap: 12px; align-items: baseline; padding-bottom: 9px; border-bottom: 1px solid rgba(18,35,47,.07); }
 .wish-list li:last-child { border-bottom: 0; padding-bottom: 0; }
 .wl-num { flex: 0 0 28px; font-style: normal; font-size: 13px; letter-spacing: .06em; color: #b4553f; }
+
+/* The 2027 moment: the year filled with the board's first photo, plus a year clock */
+.board-hero .year.photo-year { font-weight: 500; font-size: clamp(120px, 19vw, 280px); line-height: .86; letter-spacing: -0.045em; margin: 10px 0 6px; color: var(--ink); background-image: var(--fill), linear-gradient(120deg, #f2856d, #f6c9b6 45%, #4fc3bd); background-size: cover; background-position: center 40%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px rgba(18,35,47,.22); filter: drop-shadow(0 18px 30px rgba(18,35,47,.18)); animation: drift 26s ease-in-out infinite alternate; }
+@keyframes drift { from { background-position: center 30%; } to { background-position: center 62%; } }
+@media (prefers-reduced-motion: reduce) { .board-hero .year.photo-year { animation: none; } }
+.year-clock { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0 auto 30px; }
+.clock-label { font-family: var(--serif); font-style: italic; font-size: 21px; color: #3d4b53; }
+.months { display: flex; gap: 6px; align-items: flex-end; }
+.months .m { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 34px; }
+.months .m i { display: block; width: 100%; height: 3px; border-radius: 3px; background: rgba(18,35,47,.14); }
+.months .m.past i { background: linear-gradient(90deg, #4fc3bd, #f2856d); }
+.months .m.now i { height: 5px; background: #f2856d; box-shadow: 0 0 0 3px rgba(242,133,109,.18); }
+.months .m b { font-weight: 500; font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: #6b767d; }
+.months .m.now b { color: #b4553f; }
+@media (max-width: 640px) { .months { gap: 3px; } .months .m { width: 22px; } .months .m b { font-size: 8px; letter-spacing: .06em; } }
+.board-hero:has(.photo-year) { padding-top: 92px; }

@@ -7,6 +7,7 @@ import { Pendant } from "../../components/Logo";
 import { AskBox } from "../../components/AskBox";
 import { Words } from "../../components/Reveal";
 import { Tide } from "../../components/Tide";
+import { displaySrc } from "../../../lib/photos";
 
 export const dynamic = "force-dynamic";
 
@@ -147,6 +148,20 @@ export default async function BoardPage({ params }: Props) {
     </div>
   );
 
+  // The year, filled with the first wave's photo, and a clock that keeps the board alive all year.
+  const fill = b.waves.find((w) => w.photo)?.photo;
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const now = Date.now();
+  const start = Date.UTC(r.year, 0, 1);
+  const end = Date.UTC(r.year + 1, 0, 1);
+  const DAY = 86_400_000;
+  const clock =
+    now < start
+      ? { label: `Begins in ${Math.ceil((start - now) / DAY)} days`, month: -1 }
+      : now < end
+        ? { label: `Day ${Math.floor((now - start) / DAY) + 1} of ${Math.round((end - start) / DAY)}`, month: new Date(now).getUTCMonth() }
+        : { label: "A year lived", month: 12 };
+
   return (
     <main>
       <section className="aurora board-hero">
@@ -156,9 +171,24 @@ export default async function BoardPage({ params }: Props) {
         <span className="pill" data-reveal="fade" style={{ ["--delay" as string]: "250ms" }}>
           <span className="spark">✦</span> Composed with AI
         </span>
-        <h1 className="year" data-reveal style={{ ["--delay" as string]: "400ms" }}>
-          <Words text={String(r.year)} />
+        <h1
+          className={fill ? "year photo-year" : "year"}
+          data-reveal="fade"
+          style={{ ["--delay" as string]: "300ms", ...(fill ? { ["--fill" as string]: `url("${displaySrc(fill)}")` } : {}) }}
+        >
+          {r.year}
         </h1>
+        <div className="year-clock" data-reveal="fade" style={{ ["--delay" as string]: "700ms" }}>
+          <span className="clock-label">{clock.label}</span>
+          <span className="months" aria-hidden="true">
+            {MONTHS.map((m, k) => (
+              <span key={m} className={k < clock.month ? "m past" : k === clock.month ? "m now" : "m"}>
+                <i />
+                <b>{m}</b>
+              </span>
+            ))}
+          </span>
+        </div>
         <div className="hero-pinned">
           {r.place && (
             <span className="stamp" data-reveal="fade" style={{ ["--delay" as string]: "1300ms" }}>

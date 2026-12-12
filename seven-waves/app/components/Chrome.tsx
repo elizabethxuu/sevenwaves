@@ -1,6 +1,20 @@
+"use client";
+import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 
 export function Nav() {
+  const path = usePathname() ?? "";
+  // On a board, the board is the page: just the logo home and one quiet way to start your own.
+  if (path.startsWith("/board/")) {
+    return (
+      <header className="nav nav-slim">
+        <a href="/" aria-label="Seven Waves home">
+          <Logo />
+        </a>
+        <a className="btn btn-glass slim-cta" href="/#connect">Make your own</a>
+      </header>
+    );
+  }
   return (
     <header className="nav">
       <a href="/" aria-label="Seven Waves home">

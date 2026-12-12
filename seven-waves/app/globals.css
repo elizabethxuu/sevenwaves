@@ -409,3 +409,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .months .m.now b { color: #b4553f; }
 @media (max-width: 640px) { .months { gap: 3px; } .months .m { width: 22px; } .months .m b { font-size: 8px; letter-spacing: .06em; } }
 .board-hero:has(.photo-year) { padding-top: 92px; }
+
+/* Board pages: a slim bar that scrolls away with the page */
+.nav.nav-slim { position: absolute; background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 8px 6px 8px 10px; }
+.nav-slim .slim-cta { font-size: 13px; padding: 9px 16px; }

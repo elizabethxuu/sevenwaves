@@ -313,3 +313,29 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
   .strip .tile { height: 64px !important; border-radius: 10px; }
   .strip .tile .num { display: none; }
 }
+
+/* Board, editorial pass: clean photos, polaroid moodboard, quieter cards */
+.board-hero .strip { max-width: 1120px; gap: 16px; margin-top: 56px; }
+.board-hero .strip .tile { border-radius: 14px; border: 5px solid #fff; box-shadow: 0 26px 50px -30px rgba(18,35,47,.55); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.board-hero .strip .tile:nth-child(odd) { transform: rotate(-2.4deg); }
+.board-hero .strip .tile:nth-child(even) { transform: translateY(18px) rotate(2deg); }
+.board-hero .strip .tile:hover { transform: translateY(-6px) rotate(0) scale(1.05); z-index: 2; }
+.tile.has-photo .tile-waves, .tile.has-photo .tile-wash, .tile.has-photo .tile-glow { display: none; }
+.tile.has-photo .tile-photo { transition: transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.wave-card:hover .tile.has-photo .tile-photo { transform: scale(1.045); }
+.wave-card .tile.has-photo::after { content: ""; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(to top, rgba(10,22,30,.38), transparent); pointer-events: none; }
+.wave-card .tile .num { z-index: 2; }
+.photo-credit { position: absolute; right: 12px; bottom: 12px; z-index: 2; font-size: 10.5px; letter-spacing: .02em; color: rgba(255,255,255,.92); text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.photo-credit a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.45); }
+.wave-card { border: 0; border-radius: 26px; box-shadow: 0 1px 0 rgba(18,35,47,.04), 0 30px 60px -40px rgba(18,35,47,.45); }
+.wave-body { padding: 24px 26px 24px; gap: 11px; }
+.wave-body .eyebrow { color: #b4553f; }
+.wave-body h3 { font-size: 32px; }
+.wave-card.feature .wave-body h3 { font-size: 54px; }
+.wave-card.feature .tile { min-height: 460px; }
+.wave-body .tag { background: transparent; border: 1px solid rgba(18,35,47,.12); color: #44535c; }
+.wave-foot { border-top: 1px solid var(--line); padding-top: 14px; margin-top: auto; }
+.wave-foot .dots i { width: 12px; height: 12px; }
+.waves { gap: 26px; }
+.board-sub { margin: 10px 0 0; font-family: var(--serif); font-style: italic; font-size: 20px; color: #5a6870; }
+@media (max-width: 640px) { .board-hero .strip .tile { border-width: 3px; } .board-hero .strip .tile:nth-child(n) { transform: none; } .wave-card.feature .wave-body h3 { font-size: 36px; } }

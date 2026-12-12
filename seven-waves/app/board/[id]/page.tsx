@@ -37,8 +37,8 @@ export default async function BoardPage({ params }: Props) {
 
   const credit = (w: (typeof b.waves)[number]) =>
     w.photo ? (
-      <p className="wave-credit">
-        Photo:{" "}
+      <span className="photo-credit">
+        Photo{" "}
         {w.photo.creditUrl ? (
           <a href={w.photo.creditUrl} target="_blank" rel="noopener noreferrer nofollow">{w.photo.credit}</a>
         ) : (
@@ -54,10 +54,8 @@ export default async function BoardPage({ params }: Props) {
             )}
           </>
         )}
-      </p>
-    ) : (
-      <p className="wave-credit">Painted from its palette</p>
-    );
+      </span>
+    ) : null;
 
   const cards = b.waves.map((w, i) => {
     const level = intensity(r, w.wave);
@@ -65,8 +63,9 @@ export default async function BoardPage({ params }: Props) {
     const wish = r.wishes.find((x) => x.wave === w.wave);
     return (
       <article className={i === 0 ? "wave-card feature" : i === b.waves.length - 1 && (b.waves.length - 1) % 3 === 1 ? "wave-card wide" : "wave-card"} key={w.wave} data-reveal="fade" style={{ ["--delay" as string]: `${120 + i * 70}ms` }}>
-        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={i === 0 ? 420 : 240} photo={w.photo}>
+        <Tile palette={w.palette} seed={w.wave * 3 + 1} height={i === 0 ? 460 : 300} photo={w.photo}>
           <span className="num">{ROMAN[w.wave]}</span>
+          {credit(w)}
           {!w.photo && <span className="tile-mark" aria-hidden="true">{ROMAN[w.wave]}</span>}
         </Tile>
         <div className="wave-body">
@@ -89,7 +88,6 @@ export default async function BoardPage({ params }: Props) {
               {pct}% lived
             </span>
           </div>
-          {credit(w)}
         </div>
       </article>
     );
@@ -117,7 +115,7 @@ export default async function BoardPage({ params }: Props) {
         </div>
         <div className="strip" data-reveal="fade" style={{ ["--delay" as string]: "1900ms" }} aria-hidden="true">
           {b.waves.map((w) => (
-            <Tile key={w.wave} palette={w.palette} seed={w.wave * 3 + 1} height={120} photo={w.photo}>
+            <Tile key={w.wave} palette={w.palette} seed={w.wave * 3 + 1} height={150} photo={w.photo}>
               <span className="num small">{ROMAN[w.wave]}</span>
             </Tile>
           ))}
@@ -126,7 +124,10 @@ export default async function BoardPage({ params }: Props) {
 
       <div className="wrap">
         <div className="board-bar">
-          <h2 data-reveal><Words text="The board" /></h2>
+          <div>
+            <h2 data-reveal><Words text="The board" /></h2>
+            <p className="board-sub">Seven wishes{r.place ? `, cast in ${clean(r.place)}` : ""}. Each one fills in as it is lived.</p>
+          </div>
           <div className="legend">
             <span><i style={{ background: "var(--turquoise)" }} />Just cast</span>
             <span><i style={{ background: "var(--coral)" }} />Lived</span>

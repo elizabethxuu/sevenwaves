@@ -35,6 +35,18 @@ export function Nav() {
 }
 
 export function Footer() {
+  const path = usePathname() ?? "";
+  // On a board, no site footer: one quiet line keeps the notices.
+  if (path.startsWith("/board/")) {
+    return (
+      <footer className="board-foot">
+        <p>
+          Boards are public to anyone with their link and composed with AI for reflection, not advice. Seven Waves is
+          independent and not made by Anthropic. <a href="/legal/privacy">Privacy</a> · <a href="/legal/terms">Terms</a>
+        </p>
+      </footer>
+    );
+  }
   return (
     <footer className="footer">
       <div className="footer-top">

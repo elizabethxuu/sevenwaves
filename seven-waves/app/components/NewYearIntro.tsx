@@ -33,12 +33,20 @@ export function NewYearIntro({ year, id }: { year: number; id: string }) {
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     type Burst = { at: number; x: number; y: number; kind: "peony" | "ring" | "willow" | "crackle"; c1: string; c2: string; size: number; sparks: { a: number; v: number; tw: number }[] };
     const plan: Omit<Burst, "sparks">[] = [
-      { at: 4.1, x: 0.27, y: 0.36, kind: "peony", c1: "#ffb38a", c2: "#fff1e0", size: 1 },
-      { at: 4.8, x: 0.73, y: 0.3, kind: "ring", c1: "#5fe0d6", c2: "#ffd27a", size: 1.05 },
-      { at: 5.5, x: 0.5, y: 0.2, kind: "willow", c1: "#ffc65c", c2: "#fff3cf", size: 1.3 },
-      { at: 6.2, x: 0.18, y: 0.24, kind: "ring", c1: "#ff8fa3", c2: "#9ff0e8", size: 0.9 },
-      { at: 6.9, x: 0.82, y: 0.44, kind: "crackle", c1: "#ffd27a", c2: "#ffffff", size: 0.9 },
-      { at: 7.6, x: 0.5, y: 0.28, kind: "willow", c1: "#ffc65c", c2: "#fff6dc", size: 1.7 },
+      { at: 3.6, x: 0.27, y: 0.36, kind: "peony", c1: "#ffb38a", c2: "#fff1e0", size: 1 },
+      { at: 4.15, x: 0.73, y: 0.3, kind: "ring", c1: "#5fe0d6", c2: "#ffd27a", size: 1.05 },
+      { at: 4.7, x: 0.5, y: 0.2, kind: "willow", c1: "#ffc65c", c2: "#fff3cf", size: 1.25 },
+      { at: 5.2, x: 0.16, y: 0.22, kind: "ring", c1: "#ff8fa3", c2: "#9ff0e8", size: 0.9 },
+      { at: 5.65, x: 0.84, y: 0.46, kind: "crackle", c1: "#ffd27a", c2: "#ffffff", size: 0.9 },
+      { at: 6.1, x: 0.36, y: 0.15, kind: "peony", c1: "#5fe0d6", c2: "#e6fffb", size: 0.95 },
+      { at: 6.5, x: 0.66, y: 0.18, kind: "peony", c1: "#ff8fa3", c2: "#ffe6ec", size: 0.95 },
+      { at: 6.95, x: 0.2, y: 0.5, kind: "crackle", c1: "#ffb38a", c2: "#ffffff", size: 0.85 },
+      { at: 7.35, x: 0.8, y: 0.22, kind: "ring", c1: "#ffd27a", c2: "#5fe0d6", size: 1 },
+      { at: 7.8, x: 0.32, y: 0.28, kind: "willow", c1: "#ffc65c", c2: "#fff3cf", size: 1.1 },
+      { at: 8.15, x: 0.68, y: 0.3, kind: "willow", c1: "#ffc65c", c2: "#fff3cf", size: 1.1 },
+      { at: 8.5, x: 0.5, y: 0.26, kind: "willow", c1: "#ffc65c", c2: "#fff6dc", size: 1.7 },
+      { at: 8.75, x: 0.24, y: 0.18, kind: "crackle", c1: "#ffd27a", c2: "#ffffff", size: 0.8 },
+      { at: 8.9, x: 0.76, y: 0.16, kind: "crackle", c1: "#ff8fa3", c2: "#ffffff", size: 0.8 },
     ];
     const bursts: Burst[] = plan.map((p) => {
       const n = p.kind === "willow" ? 90 : p.kind === "crackle" ? 60 : 84;
@@ -123,10 +131,10 @@ export function NewYearIntro({ year, id }: { year: number; id: string }) {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
-      if (t < 12) raf = requestAnimationFrame(draw);
+      if (t < 12.2) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
-    const done = window.setTimeout(() => setShow(false), 12000);
+    const done = window.setTimeout(() => setShow(false), 12200);
     return () => { cancelAnimationFrame(raf); clearTimeout(done); window.removeEventListener("resize", size); };
   }, [show]);
 

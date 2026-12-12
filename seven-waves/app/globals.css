@@ -435,7 +435,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .board-hero .year.clean-year.photo-fill { background-image: var(--fill); background-size: cover; background-position: center 45%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; font-weight: 500; }
 
 /* New Year's opening */
-.ny-intro { position: fixed; inset: 0; z-index: 100; background: radial-gradient(120% 90% at 50% 115%, #23405c 0%, #0f1e33 45%, #070d18 100%); display: grid; place-items: center; cursor: pointer; animation: nyOut 1.4s ease 10.5s forwards; }
+.ny-intro { position: fixed; inset: 0; z-index: 100; background: radial-gradient(120% 90% at 50% 115%, #23405c 0%, #0f1e33 45%, #070d18 100%); display: grid; place-items: center; cursor: pointer; animation: nyOut 1.4s ease 10.6s forwards; }
 .ny-sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ny-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 300; font-size: clamp(90px, 14vw, 200px); color: #f6efe6; }
 .ny-count span { grid-area: 1 / 1; opacity: 0; animation: nyTick .95s ease-in-out forwards; }

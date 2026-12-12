@@ -21,12 +21,15 @@ export function Tile({
   palette,
   seed,
   height,
+  ratio,
   photo,
   children,
 }: {
   palette: string[];
   seed: number;
-  height: number;
+  height?: number;
+  /** CSS aspect-ratio, used instead of a fixed height (for moodboard pins). */
+  ratio?: string;
   photo?: Photo;
   children?: React.ReactNode;
 }) {
@@ -40,7 +43,7 @@ export function Tile({
   ].join(",");
   const tilt = -8 + (seed % 5) * 4;
   return (
-    <div className={photo ? "tile has-photo" : "tile"} style={{ height, background: bg }}>
+    <div className={photo ? "tile has-photo" : "tile"} style={ratio ? { aspectRatio: ratio, background: bg } : { height, background: bg }}>
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="tile-photo" src={displaySrc(photo)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />

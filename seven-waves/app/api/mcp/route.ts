@@ -4,7 +4,7 @@ import { z } from "zod";
 import { displaySrc, findPhoto, ownPhoto, photoById } from "../../../lib/photos";
 import { checkinUrl } from "../../../lib/checkin";
 import { calendarUrl } from "../../../lib/calendar";
-import { flushAnalytics, track } from "../../../lib/analytics";
+import { track } from "../../../lib/analytics";
 import { BOARD_APP_URI, MCP_APP_MIME, boardAppHtml } from "../../../lib/boardApp";
 import {
   boardUrl,
@@ -641,11 +641,27 @@ async function guarded(req: Request) {
       { status: 429, headers: { "Retry-After": "60" } },
     );
   }
-  try {
-    return await handler(req);
-  } finally {
-    await flushAnalytics();
-  }
+  logRequest(req);
+  // Events are delivered with waitUntil (see lib/analytics.ts), so the
+  // response is never held up by analytics.
+  return handler(req);
+}
+
+// One line per request with metadata only (JSON-RPC method, tool name and the
+// client's name), never arguments, to trace requests that run to the 30s limit.
+function logRequest(req: Request) {
+  void req
+    .clone()
+    .json()
+    .then((body: unknown) => {
+      const msgs = (Array.isArray(body) ? body : [body]) as Array<{ method?: string; params?: { name?: string; clientInfo?: { name?: string } } }>;
+      const desc = msgs
+        .map((m) => [m?.method ?? "response", m?.method === "tools/call" ? m.params?.name : m?.params?.clientInfo?.name].filter(Boolean).join(":"))
+        .join(",");
+      const ua = (req.headers.get("user-agent") ?? "-").slice(0, 60);
+      console.log(`[mcp] ${desc} ua=${ua}`);
+    })
+    .catch(() => console.log("[mcp] non-JSON body"));
 }
 
 // A browser visiting the server address gets the setup page instead of a

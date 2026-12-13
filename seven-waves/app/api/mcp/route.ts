@@ -4,6 +4,7 @@ import { z } from "zod";
 import { displaySrc, findPhoto, ownPhoto, photoById } from "../../../lib/photos";
 import { checkinUrl } from "../../../lib/checkin";
 import { calendarUrl } from "../../../lib/calendar";
+import { flushAnalytics, track } from "../../../lib/analytics";
 import { BOARD_APP_URI, MCP_APP_MIME, boardAppHtml } from "../../../lib/boardApp";
 import {
   boardUrl,
@@ -171,6 +172,7 @@ const handler = createMcpHandler(
       },
       async ({ name, year, place }) => {
         const { ritual: r, phrase } = await createRitual({ name, year, place });
+        track("ritual_started", r.id);
         return structured(
           `A new ritual has begun for ${name}, ${year}.\nritual_id: ${r.id}\nrecovery_phrase: ${phrase}\n\nTell ${name} to save the recovery phrase now. In any future chat, find_my_ritual with this phrase brings the ritual back. Keep the ritual_id private; the board has its own public link.\n\nNext: cast seven wishes with cast_wish (waves 1 to 7), one at a time.`,
           { ritual_id: r.id, recovery_phrase: phrase, board_url: boardUrl(r) },
@@ -194,6 +196,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id, wave, wish, feeling }) => {
         const r = await requireRitual(ritual_id);
+        track("wish_cast", ritual_id, { wave });
         r.wishes = r.wishes.filter((w) => w.wave !== wave);
         r.wishes.push({ wave, text: wish, feeling, castAt: new Date().toISOString() });
         await saveRitual(r);
@@ -249,6 +252,7 @@ const handler = createMcpHandler(
       async ({ ritual_id, title, intention, waves, closing, photos }) => {
         const searches = new Map<number, string>();
         const r = await requireRitual(ritual_id);
+        track("board_composed", ritual_id);
         const firstBoard = !r.board;
         const boardWaves: BoardWave[] = [...waves]
           .sort((a, b) => a.wave - b.wave)
@@ -284,6 +288,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id }) => {
         const r = await requireRitual(ritual_id);
+        track("board_shared", ritual_id);
         await ensureKeys(r);
         const data = boardPayload(r);
         if (!r.board) return structured("This ritual has no board yet. Call compose_board first.", data);
@@ -329,6 +334,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id, wave, note, date }) => {
         const r = await requireRitual(ritual_id);
+        track("reflection_logged", ritual_id);
         const at = date ? new Date(date).toISOString() : new Date().toISOString();
         r.reflections.push({ id: newId(), wave, note, at });
         await saveRitual(r);
@@ -351,6 +357,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id }) => {
         const r = await requireRitual(ritual_id);
+        track("wave_checked", ritual_id);
         const status = waveStatus(r);
         const quietest = [...status].filter((s) => s.wish).sort((a, b) => b.daysQuiet - a.daysQuiet)[0];
         const data = { year: r.year, quietest: quietest?.wave ?? null, waves: status };
@@ -373,6 +380,7 @@ const handler = createMcpHandler(
       },
       async ({ ritual_id, wave: w, action }) => {
         const r = await requireRitual(ritual_id);
+        track("next_tide_requested", ritual_id);
         const status = waveStatus(r).filter((s) => s.wish);
         const target =
           (w && status.find((s) => s.wave === w)) ||
@@ -633,7 +641,11 @@ async function guarded(req: Request) {
       { status: 429, headers: { "Retry-After": "60" } },
     );
   }
-  return handler(req);
+  try {
+    return await handler(req);
+  } finally {
+    await flushAnalytics();
+  }
 }
 
 // A browser visiting the server address gets the setup page instead of a

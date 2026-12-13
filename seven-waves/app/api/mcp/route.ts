@@ -641,7 +641,24 @@ async function guarded(req: Request) {
       { status: 429, headers: { "Retry-After": "60" } },
     );
   }
-  logRequest(req);
+  const body = await req
+    .clone()
+    .json()
+    .catch(() => undefined);
+  logRequest(req, body);
+  // subscriptions/listen opens a stream for list-changed notifications and the
+  // SDK keeps it open until the client leaves. On a serverless function that
+  // always ends in the 30s timeout, after which the client reconnects. This
+  // server's tools, prompts and resources never change at runtime, so it has
+  // nothing to push: answer right away that listening isn't offered.
+  const listen = !Array.isArray(body) && (body as { method?: string } | undefined)?.method === "subscriptions/listen";
+  if (listen) {
+    return Response.json({
+      jsonrpc: "2.0",
+      id: (body as { id?: string | number }).id ?? null,
+      error: { code: -32601, message: "Method not found: this server sends no list-changed notifications" },
+    });
+  }
   // Events are delivered with waitUntil (see lib/analytics.ts), so the
   // response is never held up by analytics.
   return handler(req);
@@ -649,19 +666,17 @@ async function guarded(req: Request) {
 
 // One line per request with metadata only (JSON-RPC method, tool name and the
 // client's name), never arguments, to trace requests that run to the 30s limit.
-function logRequest(req: Request) {
-  void req
-    .clone()
-    .json()
-    .then((body: unknown) => {
-      const msgs = (Array.isArray(body) ? body : [body]) as Array<{ method?: string; params?: { name?: string; clientInfo?: { name?: string } } }>;
-      const desc = msgs
-        .map((m) => [m?.method ?? "response", m?.method === "tools/call" ? m.params?.name : m?.params?.clientInfo?.name].filter(Boolean).join(":"))
-        .join(",");
-      const ua = (req.headers.get("user-agent") ?? "-").slice(0, 60);
-      console.log(`[mcp] ${desc} ua=${ua}`);
-    })
-    .catch(() => console.log("[mcp] non-JSON body"));
+function logRequest(req: Request, body: unknown) {
+  if (body === undefined) {
+    console.log("[mcp] non-JSON body");
+    return;
+  }
+  const msgs = (Array.isArray(body) ? body : [body]) as Array<{ method?: string; params?: { name?: string; clientInfo?: { name?: string } } }>;
+  const desc = msgs
+    .map((m) => [m?.method ?? "response", m?.method === "tools/call" ? m.params?.name : m?.params?.clientInfo?.name].filter(Boolean).join(":"))
+    .join(",");
+  const ua = (req.headers.get("user-agent") ?? "-").slice(0, 60);
+  console.log(`[mcp] ${desc} ua=${ua}`);
 }
 
 // A browser visiting the server address gets the setup page instead of a
